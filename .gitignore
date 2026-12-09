@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment / secrets
+.env
+.env.*
+*.env
+
+# Runtime data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# InfluxDB recovery / local backups
+backup/
+
+# Test / temporary telemetry
+test_telemetry.lp
+
+# Logs
+*.log
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db

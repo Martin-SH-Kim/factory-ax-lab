@@ -1,0 +1,819 @@
+{
+  "assetAdministrationShells": [
+    {
+      "modelType": "AssetAdministrationShell",
+      "id": "urn:factory-ax-lab:aas:reactor001",
+      "idShort": "Reactor001AAS",
+      "assetInformation": {
+        "assetKind": "Instance",
+        "globalAssetId": "urn:factory-ax-lab:asset:reactor001"
+      },
+      "submodels": [
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-ax-lab:submodel:reactor001:identification"
+            }
+          ]
+        },
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-ax-lab:submodel:reactor001:technical-data"
+            }
+          ]
+        },
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-ax-lab:submodel:reactor001:operational-data"
+            }
+          ]
+        },
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-ax-lab:submodel:reactor001:data-connection"
+            }
+          ]
+        },
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-ax-lab:submodel:reactor001:condition-monitoring"
+            }
+          ]
+        },
+        {
+          "type": "ModelReference",
+          "keys": [
+            {
+              "type": "Submodel",
+              "value": "urn:factory-ax-lab:submodel:reactor001:data-quality"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "submodels": [
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-ax-lab:submodel:reactor001:identification",
+      "idShort": "Identification",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "AssetId",
+          "valueType": "xs:string",
+          "value": "Reactor001"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "EquipmentType",
+          "valueType": "xs:string",
+          "value": "BatchReactor"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Manufacturer",
+          "valueType": "xs:string",
+          "value": "FactoryAXLab"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Location",
+          "valueType": "xs:string",
+          "value": "Lab"
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-ax-lab:submodel:reactor001:technical-data",
+      "idShort": "TechnicalData",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "MaxTemperature",
+          "valueType": "xs:double",
+          "value": "100.0"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "MaxPressure",
+          "valueType": "xs:double",
+          "value": "5.0"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "MaxAgitatorRPM",
+          "valueType": "xs:integer",
+          "value": "1000"
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-ax-lab:submodel:reactor001:operational-data",
+      "idShort": "OperationalData",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "Temperature",
+          "valueType": "xs:double",
+          "value": "84.04",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-ax-lab:semantic:process-temperature"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Pressure",
+          "valueType": "xs:double",
+          "value": "3.14",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-ax-lab:semantic:process-pressure"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "AgitatorRPM",
+          "valueType": "xs:integer",
+          "value": "848",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-ax-lab:semantic:agitator-speed"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "FeedFlow",
+          "valueType": "xs:double",
+          "value": "0.0",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-ax-lab:semantic:feed-flow"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "ValvePosition",
+          "valueType": "xs:double",
+          "value": "10.0",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-ax-lab:semantic:valve-position"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "BatchState",
+          "valueType": "xs:string",
+          "value": "REACTION",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-ax-lab:semantic:batch-state"
+              }
+            ]
+          }
+        },
+        {
+          "modelType": "Property",
+          "idShort": "AnomalyMode",
+          "valueType": "xs:string",
+          "value": "NORMAL",
+          "semanticId": {
+            "type": "ExternalReference",
+            "keys": [
+              {
+                "type": "GlobalReference",
+                "value": "urn:factory-ax-lab:semantic:plc-anomaly-state"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-ax-lab:submodel:reactor001:data-connection",
+      "idShort": "DataConnection",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "OPCUAEndpoint",
+          "valueType": "xs:string",
+          "value": "opc.tcp://127.0.0.1:4840/factory-ax-lab/server/"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "OPCUANamespace",
+          "valueType": "xs:string",
+          "value": "urn:factory-ax-lab:reactor"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "OPCUAObject",
+          "valueType": "xs:string",
+          "value": "Reactor001"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "RTDBType",
+          "valueType": "xs:string",
+          "value": "SQLiteLabRTDB"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "RTDBPath",
+          "valueType": "xs:string",
+          "value": "rtdb/factory_rtdb.db"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "RTDBTable",
+          "valueType": "xs:string",
+          "value": "process_data"
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-ax-lab:submodel:reactor001:condition-monitoring",
+      "idShort": "ConditionMonitoring",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "AXDecision",
+          "valueType": "xs:string",
+          "value": "NORMAL"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "TrendStatus",
+          "valueType": "xs:string",
+          "value": "NORMAL"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "Severity",
+          "valueType": "xs:string",
+          "value": "NORMAL"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "ReasonCodes",
+          "valueType": "xs:string",
+          "value": ""
+        },
+        {
+          "modelType": "Property",
+          "idShort": "PLCMismatchDetected",
+          "valueType": "xs:boolean",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "modelType": "Submodel",
+      "id": "urn:factory-ax-lab:submodel:reactor001:data-quality",
+      "idShort": "DataQuality",
+      "kind": "Instance",
+      "submodelElements": [
+        {
+          "modelType": "Property",
+          "idShort": "OverallStatus",
+          "valueType": "xs:string",
+          "value": "GOOD"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "StaleTagCount",
+          "valueType": "xs:integer",
+          "value": "0"
+        },
+        {
+          "modelType": "Property",
+          "idShort": "StaleTags",
+          "valueType": "xs:string",
+          "value": ""
+        },
+        {
+          "modelType": "Property",
+          "idShort": "LastEvaluationTimestamp",
+          "valueType": "xs:dateTime",
+          "value": "2026-12-09T05:38:23.204924+00:00"
+        },
+        {
+          "modelType": "SubmodelElementCollection",
+          "idShort": "TagQuality",
+          "value": [
+            {
+              "modelType": "SubmodelElementCollection",
+              "idShort": "TEMP_001",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceField",
+                  "valueType": "xs:string",
+                  "value": "temperature"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Status",
+                  "valueType": "xs:string",
+                  "value": "GOOD"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceTimestamp",
+                  "valueType": "xs:dateTime",
+                  "value": "2026-12-09T05:38:22.346954+00:00"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "AgeSeconds",
+                  "valueType": "xs:double",
+                  "value": "0.0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "StaleThresholdSeconds",
+                  "valueType": "xs:double",
+                  "value": "5"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "OPCUAStatus",
+                  "valueType": "xs:string",
+                  "value": "StatusCode(value=0)"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "idShort": "PRES_001",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceField",
+                  "valueType": "xs:string",
+                  "value": "pressure"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Status",
+                  "valueType": "xs:string",
+                  "value": "GOOD"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceTimestamp",
+                  "valueType": "xs:dateTime",
+                  "value": "2026-12-09T05:38:22.347013+00:00"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "AgeSeconds",
+                  "valueType": "xs:double",
+                  "value": "0.0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "StaleThresholdSeconds",
+                  "valueType": "xs:double",
+                  "value": "5"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "OPCUAStatus",
+                  "valueType": "xs:string",
+                  "value": "StatusCode(value=0)"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "idShort": "RPM_001",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceField",
+                  "valueType": "xs:string",
+                  "value": "agitator_rpm"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Status",
+                  "valueType": "xs:string",
+                  "value": "GOOD"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceTimestamp",
+                  "valueType": "xs:dateTime",
+                  "value": "2026-12-09T05:38:22.347031+00:00"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "AgeSeconds",
+                  "valueType": "xs:double",
+                  "value": "0.0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "StaleThresholdSeconds",
+                  "valueType": "xs:double",
+                  "value": "5"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "OPCUAStatus",
+                  "valueType": "xs:string",
+                  "value": "StatusCode(value=0)"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "idShort": "FLOW_001",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceField",
+                  "valueType": "xs:string",
+                  "value": "feed_flow"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Status",
+                  "valueType": "xs:string",
+                  "value": "GOOD"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceTimestamp",
+                  "valueType": "xs:dateTime",
+                  "value": "2026-12-09T05:38:22.347043+00:00"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "AgeSeconds",
+                  "valueType": "xs:double",
+                  "value": "0.0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "StaleThresholdSeconds",
+                  "valueType": "xs:double",
+                  "value": "5"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "OPCUAStatus",
+                  "valueType": "xs:string",
+                  "value": "StatusCode(value=0)"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "idShort": "VALVE_001",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceField",
+                  "valueType": "xs:string",
+                  "value": "valve_position"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Status",
+                  "valueType": "xs:string",
+                  "value": "GOOD"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceTimestamp",
+                  "valueType": "xs:dateTime",
+                  "value": "2026-12-09T05:38:22.347054+00:00"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "AgeSeconds",
+                  "valueType": "xs:double",
+                  "value": "0.0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "StaleThresholdSeconds",
+                  "valueType": "xs:double",
+                  "value": "5"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "OPCUAStatus",
+                  "valueType": "xs:string",
+                  "value": "StatusCode(value=0)"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "idShort": "BATCH_001",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceField",
+                  "valueType": "xs:string",
+                  "value": "batch_id"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Status",
+                  "valueType": "xs:string",
+                  "value": "GOOD"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceTimestamp",
+                  "valueType": "xs:dateTime",
+                  "value": "2026-12-09T05:38:22.347064+00:00"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "AgeSeconds",
+                  "valueType": "xs:double",
+                  "value": "0.0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "StaleThresholdSeconds",
+                  "valueType": "xs:double",
+                  "value": "5"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "OPCUAStatus",
+                  "valueType": "xs:string",
+                  "value": "StatusCode(value=0)"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "idShort": "STATE_001",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceField",
+                  "valueType": "xs:string",
+                  "value": "batch_state"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Status",
+                  "valueType": "xs:string",
+                  "value": "GOOD"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceTimestamp",
+                  "valueType": "xs:dateTime",
+                  "value": "2026-12-09T05:38:22.347074+00:00"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "AgeSeconds",
+                  "valueType": "xs:double",
+                  "value": "0.0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "StaleThresholdSeconds",
+                  "valueType": "xs:double",
+                  "value": "5"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "OPCUAStatus",
+                  "valueType": "xs:string",
+                  "value": "StatusCode(value=0)"
+                }
+              ]
+            },
+            {
+              "modelType": "SubmodelElementCollection",
+              "idShort": "ANOM_001",
+              "value": [
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceField",
+                  "valueType": "xs:string",
+                  "value": "anomaly_mode"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "Status",
+                  "valueType": "xs:string",
+                  "value": "GOOD"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "SourceTimestamp",
+                  "valueType": "xs:dateTime",
+                  "value": "2026-12-09T05:38:22.347083+00:00"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "AgeSeconds",
+                  "valueType": "xs:double",
+                  "value": "0.0"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "StaleThresholdSeconds",
+                  "valueType": "xs:double",
+                  "value": "5"
+                },
+                {
+                  "modelType": "Property",
+                  "idShort": "OPCUAStatus",
+                  "valueType": "xs:string",
+                  "value": "StatusCode(value=0)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conceptDescriptions": [
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:factory-ax-lab:semantic:process-temperature",
+      "idShort": "Temperature",
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Process Temperature"
+        }
+      ],
+      "description": [
+        {
+          "language": "en",
+          "text": "Temperature of the Reactor001 batch process"
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:factory-ax-lab:semantic:process-pressure",
+      "idShort": "Pressure",
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Process Pressure"
+        }
+      ],
+      "description": [
+        {
+          "language": "en",
+          "text": "Pressure of the Reactor001 batch process"
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:factory-ax-lab:semantic:agitator-speed",
+      "idShort": "AgitatorRPM",
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Agitator Speed"
+        }
+      ],
+      "description": [
+        {
+          "language": "en",
+          "text": "Rotational speed of the Reactor001 agitator"
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:factory-ax-lab:semantic:feed-flow",
+      "idShort": "FeedFlow",
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Feed Flow"
+        }
+      ],
+      "description": [
+        {
+          "language": "en",
+          "text": "Feed flow rate into Reactor001"
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:factory-ax-lab:semantic:valve-position",
+      "idShort": "ValvePosition",
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Valve Position"
+        }
+      ],
+      "description": [
+        {
+          "language": "en",
+          "text": "Position of the Reactor001 process valve"
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:factory-ax-lab:semantic:batch-state",
+      "idShort": "BatchState",
+      "displayName": [
+        {
+          "language": "en",
+          "text": "Batch State"
+        }
+      ],
+      "description": [
+        {
+          "language": "en",
+          "text": "Current operating state of the Reactor001 batch process"
+        }
+      ]
+    },
+    {
+      "modelType": "ConceptDescription",
+      "id": "urn:factory-ax-lab:semantic:plc-anomaly-state",
+      "idShort": "AnomalyMode",
+      "displayName": [
+        {
+          "language": "en",
+          "text": "PLC Anomaly State"
+        }
+      ],
+      "description": [
+        {
+          "language": "en",
+          "text": "Anomaly state reported by the Reactor001 PLC simulator"
+        }
+      ]
+    }
+  ]
+}

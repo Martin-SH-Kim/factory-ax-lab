@@ -1,0 +1,141 @@
+{
+  "asset_id": "Reactor001",
+  "source": {
+    "type": "PLC_SIMULATOR",
+    "id": "PLC_SIM_001"
+  },
+  "opcua": {
+    "endpoint": "opc.tcp://127.0.0.1:4840/factory-ax-lab/server/",
+    "namespace": "urn:factory-ax-lab:reactor"
+  },
+  "tags": [
+    {
+      "tag_id": "TEMP_001",
+      "source_field": "temperature",
+      "opcua_node": "Reactor001.Temperature",
+      "aas_submodel": "OperationalData",
+      "aas_property": "Temperature",
+      "unit": "C",
+      "data_type": "double",
+      "semantic_id": "urn:factory-ax-lab:semantic:process-temperature",
+      "preferred_name": "Process Temperature",
+      "definition": "Temperature of the Reactor001 batch process",
+      "stale_detection": {
+        "enabled": true,
+        "threshold_sec": 5
+      }
+    },
+    {
+      "tag_id": "PRES_001",
+      "source_field": "pressure",
+      "opcua_node": "Reactor001.Pressure",
+      "aas_submodel": "OperationalData",
+      "aas_property": "Pressure",
+      "unit": "bar",
+      "data_type": "double",
+      "semantic_id": "urn:factory-ax-lab:semantic:process-pressure",
+      "preferred_name": "Process Pressure",
+      "definition": "Pressure of the Reactor001 batch process",
+      "stale_detection": {
+        "enabled": true,
+        "threshold_sec": 5
+      }
+    },
+    {
+      "tag_id": "RPM_001",
+      "source_field": "agitator_rpm",
+      "opcua_node": "Reactor001.AgitatorRPM",
+      "aas_submodel": "OperationalData",
+      "aas_property": "AgitatorRPM",
+      "unit": "rpm",
+      "data_type": "integer",
+      "semantic_id": "urn:factory-ax-lab:semantic:agitator-speed",
+      "preferred_name": "Agitator Speed",
+      "definition": "Rotational speed of the Reactor001 agitator",
+      "stale_detection": {
+        "enabled": true,
+        "threshold_sec": 5
+      }
+    },
+    {
+      "tag_id": "FLOW_001",
+      "source_field": "feed_flow",
+      "opcua_node": "Reactor001.FeedFlow",
+      "aas_submodel": "OperationalData",
+      "aas_property": "FeedFlow",
+      "unit": "L/min",
+      "data_type": "double",
+      "semantic_id": "urn:factory-ax-lab:semantic:feed-flow",
+      "preferred_name": "Feed Flow",
+      "definition": "Feed flow rate into Reactor001",
+      "stale_detection": {
+        "enabled": true,
+        "threshold_sec": 5
+      }
+    },
+    {
+      "tag_id": "VALVE_001",
+      "source_field": "valve_position",
+      "opcua_node": "Reactor001.ValvePosition",
+      "aas_submodel": "OperationalData",
+      "aas_property": "ValvePosition",
+      "unit": "%",
+      "data_type": "double",
+      "semantic_id": "urn:factory-ax-lab:semantic:valve-position",
+      "preferred_name": "Valve Position",
+      "definition": "Position of the Reactor001 process valve",
+      "stale_detection": {
+        "enabled": true,
+        "threshold_sec": 5
+      }
+    },
+    {
+      "tag_id": "BATCH_001",
+      "source_field": "batch_id",
+      "opcua_node": "Reactor001.BatchID",
+      "aas_submodel": "OperationalData",
+      "aas_property": "BatchID",
+      "unit": null,
+      "data_type": "string",
+      "semantic_id": "urn:factory-ax-lab:semantic:batch-id",
+      "preferred_name": "Batch ID",
+      "definition": "Identifier of the current Reactor001 production batch",
+      "stale_detection": {
+        "enabled": true,
+        "threshold_sec": 5
+      }
+    },
+    {
+      "tag_id": "STATE_001",
+      "source_field": "batch_state",
+      "opcua_node": "Reactor001.BatchState",
+      "aas_submodel": "OperationalData",
+      "aas_property": "BatchState",
+      "unit": null,
+      "data_type": "string",
+      "semantic_id": "urn:factory-ax-lab:semantic:batch-state",
+      "preferred_name": "Batch State",
+      "definition": "Current operating state of the Reactor001 batch process",
+      "stale_detection": {
+        "enabled": true,
+        "threshold_sec": 5
+      }
+    },
+    {
+      "tag_id": "ANOM_001",
+      "source_field": "anomaly_mode",
+      "opcua_node": "Reactor001.AnomalyMode",
+      "aas_submodel": "OperationalData",
+      "aas_property": "AnomalyMode",
+      "unit": null,
+      "data_type": "string",
+      "semantic_id": "urn:factory-ax-lab:semantic:plc-anomaly-state",
+      "preferred_name": "PLC Anomaly State",
+      "definition": "Anomaly state reported by the Reactor001 PLC simulator",
+      "stale_detection": {
+        "enabled": true,
+        "threshold_sec": 5
+      }
+    }
+  ]
+}

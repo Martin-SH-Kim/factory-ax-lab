@@ -1,0 +1,24 @@
+services:
+  influxdb3:
+    image: influxdb:3-core
+    container_name: factory-ax-influxdb
+    restart: unless-stopped
+
+    command:
+      - influxdb3
+      - serve
+      - --node-id
+      - factory-ax-node
+      - --object-store
+      - file
+      - --data-dir
+      - /var/lib/influxdb3
+
+    ports:
+      - "127.0.0.1:8181:8181"
+
+    volumes:
+      - factory_ax_influxdb_data:/var/lib/influxdb3
+
+volumes:
+  factory_ax_influxdb_data:
