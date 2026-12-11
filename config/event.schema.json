@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:factory-ax-lab:schema:event:2.0",
+  "title": "Factory AX Lab V2 Canonical Event Contract",
+  "description": "Canonical event envelope for lifecycle transitions, equipment context changes, anomalies, data-quality events, analytics events, and system events.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_schema_version",
+    "event_id",
+    "event_type",
+    "event_category",
+    "subject_type",
+    "subject_id",
+    "timestamp",
+    "severity",
+    "source",
+    "plant_id",
+    "plc_id",
+    "process_id",
+    "equipment_id",
+    "tag_id",
+    "batch_id",
+    "correlation_id",
+    "causation_id",
+    "sequence_number",
+    "message",
+    "payload"
+  ],
+  "properties": {
+    "event_schema_version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$",
+      "minLength": 3
+    },
+    "event_category": {
+      "type": "string",
+      "enum": [
+        "PROCESS_LIFECYCLE",
+        "EQUIPMENT_LIFECYCLE",
+        "EQUIPMENT_CONTEXT",
+        "PROCESS_ANOMALY",
+        "DATA_QUALITY",
+        "ANALYTICS",
+        "SYSTEM"
+      ]
+    },
+    "subject_type": {
+      "type": "string",
+      "enum": [
+        "PLANT",
+        "PROCESS",
+        "EQUIPMENT",
+        "TAG",
+        "BATCH",
+        "SYSTEM"
+      ]
+    },
+    "subject_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "INFO",
+        "WARNING",
+        "CRITICAL"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "PLC_SIMULATOR",
+        "OPC_UA_COLLECTOR",
+        "AX_ANALYZER",
+        "ORCHESTRATOR",
+        "SYSTEM"
+      ]
+    },
+    "plant_id": {
+      "type": "string",
+      "pattern": "^PLANT-[0-9]{3}$"
+    },
+    "plc_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^PLC-[0-9]{3}$"
+    },
+    "process_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^PROC-[0-9]{3}$"
+    },
+    "equipment_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^EQ-[0-9]{3}$"
+    },
+    "tag_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^TAG-[0-9]{5}$"
+    },
+    "batch_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^BATCH-[A-Za-z0-9._:-]+$"
+    },
+    "correlation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "causation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "sequence_number": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "subject_type": {
+            "const": "PLANT"
+          }
+        },
+        "required": [
+          "subject_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject_id": {
+            "pattern": "^PLANT-[0-9]{3}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject_type": {
+            "const": "PROCESS"
+          }
+        },
+        "required": [
+          "subject_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject_id": {
+            "pattern": "^PROC-[0-9]{3}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject_type": {
+            "const": "EQUIPMENT"
+          }
+        },
+        "required": [
+          "subject_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject_id": {
+            "pattern": "^EQ-[0-9]{3}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject_type": {
+            "const": "TAG"
+          }
+        },
+        "required": [
+          "subject_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject_id": {
+            "pattern": "^TAG-[0-9]{5}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject_type": {
+            "const": "BATCH"
+          }
+        },
+        "required": [
+          "subject_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject_id": {
+            "pattern": "^BATCH-[A-Za-z0-9._:-]+$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject_type": {
+            "const": "SYSTEM"
+          }
+        },
+        "required": [
+          "subject_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject_id": {
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_category": {
+            "const": "DATA_QUALITY"
+          }
+        },
+        "required": [
+          "event_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject_type": {
+            "const": "TAG"
+          },
+          "tag_id": {
+            "type": "string",
+            "pattern": "^TAG-[0-9]{5}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_category": {
+            "const": "EQUIPMENT_CONTEXT"
+          }
+        },
+        "required": [
+          "event_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject_type": {
+            "const": "EQUIPMENT"
+          },
+          "equipment_id": {
+            "type": "string",
+            "pattern": "^EQ-[0-9]{3}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_category": {
+            "const": "PROCESS_LIFECYCLE"
+          }
+        },
+        "required": [
+          "event_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "pattern": "^BATCH-[A-Za-z0-9._:-]+$"
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

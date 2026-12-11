@@ -1,0 +1,206 @@
+{
+    "schema_version": "1.0",
+    "profile_id": "CONTROL-INTENT-ALLULOSE-001",
+    "plant_id": "PLANT-001",
+  
+    "validation_policy": {
+      "minimum_warning_margin_ratio": 0.05,
+      "recommended_warning_margin_ratio": 0.10
+    },
+  
+    "batch_states": {
+      "IDLE": {
+        "equipment": {
+          "EQ-801": {
+            "operating_state": "RUNNING",
+            "operating_mode": "UNKNOWN",
+            "availability_state": "AVAILABLE",
+            "service_demand": {
+              "steam": "OFF",
+              "cooling_water": "STANDBY",
+              "compressed_air": "REQUIRED"
+            },
+            "control_targets": {
+              "SteamFlow": 0.0,
+              "CoolingWaterFlow": 15.0,
+              "CompressedAirPressure": 6.0
+            }
+          }
+        }
+      },
+  
+      "FILLING": {
+        "equipment": {
+          "EQ-102": {
+            "operating_state": "RUNNING"
+          },
+          "EQ-202": {
+            "operating_state": "RUNNING"
+          },
+          "EQ-801": {
+            "operating_state": "RUNNING",
+            "operating_mode": "UNKNOWN",
+            "availability_state": "AVAILABLE",
+            "service_demand": {
+              "steam": "REQUIRED",
+              "cooling_water": "REQUIRED",
+              "compressed_air": "REQUIRED"
+            },
+            "control_targets": {
+              "SteamFlow": 15.0,
+              "CoolingWaterFlow": 40.0,
+              "CompressedAirPressure": 6.0
+            }
+          }
+        }
+      },
+  
+      "HEATING": {
+        "equipment": {
+          "EQ-101": {
+            "operating_state": "HEATING"
+          },
+          "EQ-201": {
+            "operating_state": "HEATING"
+          },
+          "EQ-801": {
+            "operating_state": "RUNNING",
+            "operating_mode": "UNKNOWN",
+            "availability_state": "AVAILABLE",
+            "service_demand": {
+              "steam": "REQUIRED",
+              "cooling_water": "REQUIRED",
+              "compressed_air": "REQUIRED"
+            },
+            "control_targets": {
+              "SteamFlow": 80.0,
+              "CoolingWaterFlow": 20.0,
+              "CompressedAirPressure": 6.0
+            }
+          }
+        }
+      },
+  
+      "REACTION": {
+        "equipment": {
+          "EQ-101": {
+            "operating_state": "RUNNING"
+          },
+          "EQ-201": {
+            "operating_state": "RUNNING"
+          },
+          "EQ-301": {
+            "operating_state": "RUNNING"
+          },
+          "EQ-801": {
+            "operating_state": "RUNNING",
+            "operating_mode": "UNKNOWN",
+            "availability_state": "AVAILABLE",
+            "service_demand": {
+              "steam": "REQUIRED",
+              "cooling_water": "REQUIRED",
+              "compressed_air": "REQUIRED"
+            },
+            "control_targets": {
+              "SteamFlow": 30.0,
+              "CoolingWaterFlow": 85.0,
+              "CompressedAirPressure": 6.0
+            }
+          }
+        }
+      },
+  
+      "COOLING": {
+        "equipment": {
+          "EQ-101": {
+            "operating_state": "COOLING"
+          },
+          "EQ-201": {
+            "operating_state": "COOLING"
+          },
+          "EQ-301": {
+            "operating_state": "RUNNING"
+          },
+          "EQ-801": {
+            "operating_state": "RUNNING",
+            "operating_mode": "UNKNOWN",
+            "availability_state": "AVAILABLE",
+            "service_demand": {
+              "steam": "REQUIRED",
+              "cooling_water": "REQUIRED",
+              "compressed_air": "REQUIRED"
+            },
+            "control_targets": {
+              "SteamFlow": 30.0,
+              "CoolingWaterFlow": 85.0,
+              "CompressedAirPressure": 6.0
+            }
+          }
+        }
+      },
+  
+      "TRANSFER": {
+        "equipment": {
+          "EQ-101": {
+            "operating_state": "TRANSFER"
+          },
+          "EQ-201": {
+            "operating_state": "TRANSFER"
+          },
+          "EQ-301": {
+            "operating_state": "RUNNING"
+          },
+          "EQ-701": {
+            "operating_state": "RECEIVING"
+          },
+          "EQ-801": {
+            "operating_state": "RUNNING",
+            "operating_mode": "UNKNOWN",
+            "availability_state": "AVAILABLE",
+            "service_demand": {
+              "steam": "REQUIRED",
+              "cooling_water": "REQUIRED",
+              "compressed_air": "REQUIRED"
+            },
+            "control_targets": {
+              "SteamFlow": 15.0,
+              "CoolingWaterFlow": 40.0,
+              "CompressedAirPressure": 6.0
+            }
+          }
+        }
+      },
+  
+      "COMPLETE": {
+        "equipment": {
+          "EQ-101": {
+            "operating_state": "COMPLETE"
+          },
+          "EQ-201": {
+            "operating_state": "COMPLETE"
+          },
+          "EQ-701": {
+            "operating_state": "COMPLETE"
+          },
+          "EQ-702": {
+            "operating_state": "RUNNING"
+          },
+          "EQ-801": {
+            "operating_state": "RUNNING",
+            "operating_mode": "UNKNOWN",
+            "availability_state": "AVAILABLE",
+            "service_demand": {
+              "steam": "REQUIRED",
+              "cooling_water": "REQUIRED",
+              "compressed_air": "REQUIRED"
+            },
+            "control_targets": {
+              "SteamFlow": 15.0,
+              "CoolingWaterFlow": 40.0,
+              "CompressedAirPressure": 6.0
+            }
+          }
+        }
+      }
+    }
+  }

@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:factory-ax-lab:schema:analytics-policy:1.1",
+  "title": "Factory AX Lab V2 Analytics Policy Schema",
+  "description": "JSON Schema for the policy-driven Factory AX Lab V2 analytics reference model.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "plant_id",
+    "description",
+    "defaults",
+    "severity_policy",
+    "decision_policy",
+    "equipment_policies"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0",
+        "1.1"
+      ]
+    },
+    "policy_id": {
+      "type": "string",
+      "pattern": "^ANALYTICS-[A-Z0-9-]+$"
+    },
+    "plant_id": {
+      "type": "string",
+      "pattern": "^PLANT-[0-9]{3}$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "defaults": {
+      "$ref": "#/$defs/defaults"
+    },
+    "severity_policy": {
+      "$ref": "#/$defs/severityPolicy"
+    },
+    "decision_policy": {
+      "$ref": "#/$defs/decisionPolicy"
+    },
+    "equipment_policies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/equipmentPolicy"
+      }
+    }
+  },
+  "$defs": {
+    "batchState": {
+      "type": "string",
+      "enum": [
+        "IDLE",
+        "FILLING",
+        "HEATING",
+        "REACTION",
+        "COOLING",
+        "TRANSFER",
+        "COMPLETE"
+      ]
+    },
+    "conditionLevel": {
+      "type": "string",
+      "enum": [
+        "NORMAL",
+        "WARNING",
+        "CRITICAL"
+      ]
+    },
+    "severityLevel": {
+      "type": "string",
+      "enum": [
+        "INFO",
+        "WARNING",
+        "CRITICAL"
+      ]
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "condition_levels",
+        "minimum_samples"
+      ],
+      "properties": {
+        "condition_levels": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "NORMAL"
+            },
+            {
+              "const": "WARNING"
+            },
+            {
+              "const": "CRITICAL"
+            }
+          ],
+          "items": false
+        },
+        "minimum_samples": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "severityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "priority"
+      ],
+      "properties": {
+        "priority": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "NORMAL"
+            },
+            {
+              "const": "WARNING"
+            },
+            {
+              "const": "CRITICAL"
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    "decisionDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "decision"
+      ],
+      "properties": {
+        "severity": {
+          "$ref": "#/$defs/severityLevel"
+        },
+        "decision": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        }
+      }
+    },
+    "decisionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "NORMAL",
+        "WARNING",
+        "CRITICAL"
+      ],
+      "properties": {
+        "NORMAL": {
+          "$ref": "#/$defs/decisionDefinition"
+        },
+        "WARNING": {
+          "$ref": "#/$defs/decisionDefinition"
+        },
+        "CRITICAL": {
+          "$ref": "#/$defs/decisionDefinition"
+        }
+      }
+    },
+    "applicableWhen": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "batch_states": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/batchState"
+          }
+        },
+        "excluded_batch_states": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/batchState"
+          }
+        },
+        "equipment_states": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "not": {
+        "required": [
+          "batch_states",
+          "excluded_batch_states"
+        ]
+      }
+    },
+    "reasonCodes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "warning",
+        "critical"
+      ],
+      "properties": {
+        "warning": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "critical": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        }
+      }
+    },
+    "severityMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "warning",
+        "critical"
+      ],
+      "properties": {
+        "warning": {
+          "const": "WARNING"
+        },
+        "critical": {
+          "const": "CRITICAL"
+        }
+      }
+    },
+    "numericRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    },
+    "commonRule": {
+      "type": "object",
+      "required": [
+        "rule_id",
+        "enabled",
+        "measurement_type",
+        "rule_type",
+        "reason_codes",
+        "severity"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "pattern": "^RULE-[0-9]{5}$"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "measurement_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule_type": {
+          "type": "string",
+          "enum": [
+            "HIGH_LIMIT",
+            "LOW_LIMIT",
+            "OUTSIDE_RANGE",
+            "EXPECTED_STATE"
+          ]
+        },
+        "applicable_when": {
+          "$ref": "#/$defs/applicableWhen"
+        },
+        "reason_codes": {
+          "$ref": "#/$defs/reasonCodes"
+        },
+        "severity": {
+          "$ref": "#/$defs/severityMapping"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "highLimitRule": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/commonRule"
+        },
+        {
+          "type": "object",
+          "required": [
+            "warning_threshold",
+            "critical_threshold"
+          ],
+          "properties": {
+            "rule_type": {
+              "const": "HIGH_LIMIT"
+            },
+            "warning_threshold": {
+              "type": "number"
+            },
+            "critical_threshold": {
+              "type": "number"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "lowLimitRule": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/commonRule"
+        },
+        {
+          "type": "object",
+          "required": [
+            "warning_threshold",
+            "critical_threshold"
+          ],
+          "properties": {
+            "rule_type": {
+              "const": "LOW_LIMIT"
+            },
+            "warning_threshold": {
+              "type": "number"
+            },
+            "critical_threshold": {
+              "type": "number"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "outsideRangeRule": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/commonRule"
+        },
+        {
+          "type": "object",
+          "required": [
+            "warning_range",
+            "critical_range"
+          ],
+          "properties": {
+            "rule_type": {
+              "const": "OUTSIDE_RANGE"
+            },
+            "warning_range": {
+              "$ref": "#/$defs/numericRange"
+            },
+            "critical_range": {
+              "$ref": "#/$defs/numericRange"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "expectedStateRule": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/commonRule"
+        },
+        {
+          "type": "object",
+          "required": [
+            "expected_values"
+          ],
+          "properties": {
+            "rule_type": {
+              "const": "EXPECTED_STATE"
+            },
+            "expected_values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "rule": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/highLimitRule"
+        },
+        {
+          "$ref": "#/$defs/lowLimitRule"
+        },
+        {
+          "$ref": "#/$defs/outsideRangeRule"
+        },
+        {
+          "$ref": "#/$defs/expectedStateRule"
+        }
+      ]
+    },
+    "trendWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_count"
+      ],
+      "properties": {
+        "sample_count": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "trend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trend_id",
+        "enabled",
+        "measurement_type",
+        "trend_type",
+        "window",
+        "warning_change",
+        "critical_change",
+        "reason_codes",
+        "severity"
+      ],
+      "properties": {
+        "trend_id": {
+          "type": "string",
+          "pattern": "^TREND-[0-9]{5}$"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "measurement_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trend_type": {
+          "type": "string",
+          "enum": [
+            "RAPID_RISE",
+            "RAPID_FALL"
+          ]
+        },
+        "applicable_when": {
+          "$ref": "#/$defs/applicableWhen"
+        },
+        "window": {
+          "$ref": "#/$defs/trendWindow"
+        },
+        "warning_change": {
+          "type": "number",
+          "minimum": 0
+        },
+        "critical_change": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reason_codes": {
+          "$ref": "#/$defs/reasonCodes"
+        },
+        "severity": {
+          "$ref": "#/$defs/severityMapping"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "recommendationList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "recommendations": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/recommendationList"
+      }
+    },
+    "equipmentPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equipment_id",
+        "enabled",
+        "rules",
+        "trends",
+        "recommendations"
+      ],
+      "properties": {
+        "equipment_id": {
+          "type": "string",
+          "pattern": "^EQ-[0-9]{3}$"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        },
+        "trends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trend"
+          }
+        },
+        "recommendations": {
+          "$ref": "#/$defs/recommendations"
+        }
+      }
+    }
+  }
+}

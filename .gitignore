@@ -11,6 +11,7 @@ venv/
 .env
 .env.*
 *.env
+AUTH_TOKEN.ps1
 
 # Runtime data
 data/

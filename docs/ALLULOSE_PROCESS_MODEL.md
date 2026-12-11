@@ -613,3 +613,307 @@ Process
 6. 누가 소비하는가?
 
 이 원칙을 V2 설계 및 구현의 기준으로 사용한다.
+
+
+# 19. ID 체계
+
+## 19.1 ID 설계 원칙
+
+Factory AX Lab V2의 ID는 다음 원칙을 따른다.
+
+1. ID는 객체의 Identity를 나타낸다.
+2. 사람이 읽는 공정명이나 설비명은 Name으로 별도 관리한다.
+3. 공정명, PLC명, 위치 등의 변경 때문에 ID가 변경되지 않도록 한다.
+4. 계층 관계는 ID 문자열에 모두 포함하지 않고 Relation으로 관리한다.
+5. Tag의 Identity와 Semantic Meaning을 분리한다.
+6. 실제 현장 ID 체계가 확인되면 Mapping하여 사용하고, 현재 Lab ID를 실제 공장 ID라고 간주하지 않는다.
+
+---
+
+## 19.2 Plant
+
+현재 Lab Plant는 하나로 정의한다.
+
+| Field | Value |
+|---|---|
+| Plant ID | `PLANT-001` |
+| Name | `Allulose Plant` |
+
+---
+
+## 19.3 Area
+
+현재 자료에서 확인된 공정 영역을 기준으로 다음과 같이 정의한다.
+
+| Area ID | Name |
+|---|---|
+| `AREA-001` | Enzyme Immobilization |
+| `AREA-002` | Fermentation |
+| `AREA-003` | Sugar Processing |
+
+PLC의 명칭에 ION 및 농축이 별도로 존재하지만,
+이를 별도 Area로 분리할지는 상세 공정 구조 확인 후 결정한다.
+
+---
+
+## 19.4 Process
+
+### Fermentation Area
+
+| Process ID | Name |
+|---|---|
+| `PROC-101` | Seed Culture |
+| `PROC-102` | Main Culture |
+| `PROC-103` | Centrifugation |
+| `PROC-104` | Bead Manufacturing |
+
+### Sugar Processing Area
+
+| Process ID | Name |
+|---|---|
+| `PROC-201` | Sugar Soaking |
+| `PROC-202` | Isomerization |
+| `PROC-203` | Decolorization |
+| `PROC-204` | Ion Process |
+| `PROC-205` | Separation |
+| `PROC-206` | Concentration |
+| `PROC-207` | Product |
+
+번호 대역은 Factory AX Lab의 논리적 구분을 위한 규칙이다.
+
+- `1xx` : Fermentation
+- `2xx` : Sugar Processing
+
+실제 공장의 공정 번호 체계를 의미하지 않는다.
+
+---
+
+## 19.5 Equipment
+
+Equipment ID 형식:
+
+`EQ-NNNN`
+
+예:
+
+`EQ-0101`
+
+현재 실제 Equipment List가 확보되지 않았으므로
+Equipment Instance는 임의로 생성하지 않는다.
+
+Equipment List 확보 후 다음 관계를 정의한다.
+
+Plant
+→ Area
+→ Process
+→ Equipment
+
+---
+
+## 19.6 PLC Source
+
+현재 확인된 PLC Source는 다음과 같다.
+
+| Source ID | Type | Name |
+|---|---|---|
+| `PLC-001` | PLC | 효소고정화 |
+| `PLC-002` | PLC | AL 발효 |
+| `PLC-003` | PLC | AL 제당 |
+| `PLC-004` | PLC | AL ION |
+| `PLC-005` | PLC | AL 농축 |
+
+PLC는 Process 또는 Equipment 자체가 아니라
+Process Equipment를 제어하고 데이터를 제공하는 Control Source로 관리한다.
+
+---
+
+## 19.7 Analyzer Source
+
+현재 확인된 Analyzer Source는 다음과 같다.
+
+| Source ID | Type | Name |
+|---|---|---|
+| `ANA-001` | FT-NIR | 발효 FT-NIR |
+| `ANA-002` | FT-IR | 제당 FT-IR-분리 |
+| `ANA-003` | FT-IR | 제당 FT-IR-저장 |
+
+Analyzer는 PLC와 독립된 Data Source로 관리한다.
+
+하나의 Equipment는 PLC Source와 Analyzer Source를 동시에 가질 수 있다.
+
+---
+
+## 19.8 Equipment와 Source 관계
+
+Equipment와 Control/Data Source는 별도 Entity로 관리한다.
+
+논리적 관계:
+
+Equipment
+→ controlled_by
+→ PLC
+
+Equipment
+→ measured_by
+→ Analyzer
+
+예:
+
+EQ-xxxx
+├─ controlled_by → PLC-002
+└─ measured_by → ANA-001
+
+실제 Equipment ID와 관계는 Equipment List 확보 후 확정한다.
+
+---
+
+## 19.9 Tag
+
+V2 Tag ID 형식:
+
+`TAG-NNNNNN`
+
+예:
+
+`TAG-000001`
+
+V1에서 사용했던 다음 형태는 V1 Baseline에서만 유지한다.
+
+- `TEMP_001`
+- `PRES_001`
+- `RPM_001`
+
+V2에서는 Tag의 역할 또는 계측 종류를 ID에 포함하지 않는다.
+
+예:
+
+TAG ID:
+
+`TAG-000001`
+
+별도 Metadata:
+
+- Name: Temperature
+- Equipment ID
+- Source ID
+- Data Type
+- Unit
+- Source Address
+- Semantic ID
+
+---
+
+## 19.10 Tag ID와 Semantic ID
+
+Tag ID는 설치된 데이터 포인트의 Identity를 나타낸다.
+
+Semantic ID는 해당 데이터가 무엇을 의미하는지 나타낸다.
+
+예:
+
+Tag ID:
+
+`TAG-000001`
+
+Semantic ID:
+
+`urn:factory-ax-lab:semantic:temperature`
+
+여러 개의 Temperature Tag가 존재할 경우 각 Tag ID는 다르지만
+동일한 Temperature Semantic ID를 사용할 수 있다.
+
+---
+
+## 19.11 Batch
+
+Batch ID 형식:
+
+`BATCH-YYYYMMDD-NNNN`
+
+예:
+
+`BATCH-20261209-0001`
+
+Batch Sequence 생성 방식과 실제 생산 Batch 체계와의 Mapping은
+향후 Batch Model 설계 시 확정한다.
+
+---
+
+## 19.12 Material Lot
+
+Material Lot ID 형식:
+
+`LOT-NNNNNNNN`
+
+예:
+
+`LOT-00000001`
+
+실제 원료 및 제품 Lot 체계가 확보되면 외부 Lot ID와
+Factory AX 내부 ID의 Mapping 방식을 결정한다.
+
+---
+
+## 19.13 Recipe
+
+Recipe ID 형식:
+
+`RECIPE-NNN`
+
+예:
+
+`RECIPE-001`
+
+Recipe Version은 Recipe ID와 분리하여 관리한다.
+
+예:
+
+Recipe ID:
+
+`RECIPE-001`
+
+Version:
+
+`1.0`
+
+Recipe 상세 구조는 SOP/APC 및 Batch Model 설계 단계에서 정의한다.
+
+---
+
+## 19.14 ID 형식 요약
+
+| Entity | ID 형식 | 예시 |
+|---|---|---|
+| Plant | `PLANT-NNN` | `PLANT-001` |
+| Area | `AREA-NNN` | `AREA-002` |
+| Process | `PROC-NNN` | `PROC-102` |
+| Equipment | `EQ-NNNN` | `EQ-0101` |
+| PLC | `PLC-NNN` | `PLC-002` |
+| Analyzer | `ANA-NNN` | `ANA-001` |
+| Tag | `TAG-NNNNNN` | `TAG-000001` |
+| Batch | `BATCH-YYYYMMDD-NNNN` | `BATCH-20261209-0001` |
+| Material Lot | `LOT-NNNNNNNN` | `LOT-00000001` |
+| Recipe | `RECIPE-NNN` | `RECIPE-001` |
+
+---
+
+## 19.15 전체 Identity 관계
+
+PLANT-001 Allulose Plant
+├─ AREA-001 Enzyme Immobilization
+├─ AREA-002 Fermentation
+│  ├─ PROC-101 Seed Culture
+│  ├─ PROC-102 Main Culture
+│  ├─ PROC-103 Centrifugation
+│  └─ PROC-104 Bead Manufacturing
+└─ AREA-003 Sugar Processing
+   ├─ PROC-201 Sugar Soaking
+   ├─ PROC-202 Isomerization
+   ├─ PROC-203 Decolorization
+   ├─ PROC-204 Ion Process
+   ├─ PROC-205 Separation
+   ├─ PROC-206 Concentration
+   └─ PROC-207 Product
+
+Control / Data Sources
+├─ 

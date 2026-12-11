@@ -1,0 +1,227 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:factory-ax-lab:schema:telemetry:2.1",
+    "title": "Factory AX Lab V2 Canonical Telemetry Contract",
+    "description": "Canonical telemetry observation contract shared across Factory AX Lab V2 collection, RTDB, historian, reconciliation, and data-lake projections.",
+    "type": "object",
+    "additionalProperties": false,
+  
+    "required": [
+      "telemetry_schema_version",
+      "observation_id",
+      "observation_identity_mode",
+      "plant_id",
+      "tag_id",
+      "plc_id",
+      "process_id",
+      "equipment_id",
+      "measurement_type",
+      "batch_id",
+      "value_numeric",
+      "value_text",
+      "source_timestamp",
+      "collected_at",
+      "opcua_good",
+      "status_code_value",
+      "quality_status"
+    ],
+  
+    "properties": {
+      "telemetry_schema_version": {
+        "type": "string",
+        "const": "2.1",
+        "description": "Version of the canonical Factory AX telemetry contract."
+      },
+  
+      "observation_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Immutable deterministic UUIDv5 identifying one source telemetry observation."
+      },
+  
+      "observation_identity_mode": {
+        "type": "string",
+        "enum": [
+          "SOURCE_TIMESTAMP",
+          "COLLECTION_FALLBACK"
+        ],
+        "description": "Identifies which canonical timestamp source was used to generate observation_id."
+      },
+  
+      "plant_id": {
+        "type": "string",
+        "pattern": "^PLANT-[0-9]{3}$",
+        "description": "Plant identifier."
+      },
+  
+      "tag_id": {
+        "type": "string",
+        "pattern": "^TAG-[0-9]{5}$",
+        "description": "Canonical Tag Registry identifier."
+      },
+  
+      "plc_id": {
+        "type": "string",
+        "pattern": "^PLC-[0-9]{3}$",
+        "description": "PLC or logical control-source identifier associated with the tag."
+      },
+  
+      "process_id": {
+        "type": "string",
+        "pattern": "^PROC-[0-9]{3}$",
+        "description": "Process identifier associated with the tag."
+      },
+  
+      "equipment_id": {
+        "type": "string",
+        "pattern": "^EQ-[0-9]{3}$",
+        "description": "Equipment identifier associated with the tag."
+      },
+  
+      "measurement_type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Logical measurement type. Semantic definition and engineering unit remain Registry/AAS responsibilities."
+      },
+  
+      "batch_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^BATCH-[A-Za-z0-9._:-]+$",
+        "description": "Batch active when the observation occurred. Null is allowed when no batch is active."
+      },
+  
+      "value_numeric": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Numeric telemetry value. Null for non-numeric observations."
+      },
+  
+      "value_text": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Text or state telemetry value. Null for numeric observations."
+      },
+  
+      "source_timestamp": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "description": "Timestamp at which the observation was produced by the source. Canonicalized to UTC before observation identity generation."
+      },
+  
+      "collected_at": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Timestamp at which the collector obtained or processed the observation."
+      },
+  
+      "opcua_good": {
+        "type": "boolean",
+        "description": "True when the OPC UA source status is Good."
+      },
+  
+      "status_code_value": {
+        "type": "integer",
+        "description": "Normalized numeric representation of the OPC UA status code."
+      },
+  
+      "quality_status": {
+        "type": "string",
+        "enum": [
+          "GOOD",
+          "STALE",
+          "BAD",
+          "UNKNOWN"
+        ],
+        "description": "Collector-derived final data-quality classification for this observation."
+      }
+    },
+  
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "observation_identity_mode": {
+              "const": "SOURCE_TIMESTAMP"
+            }
+          },
+          "required": [
+            "observation_identity_mode"
+          ]
+        },
+        "then": {
+          "properties": {
+            "source_timestamp": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+  
+      {
+        "if": {
+          "properties": {
+            "observation_identity_mode": {
+              "const": "COLLECTION_FALLBACK"
+            }
+          },
+          "required": [
+            "observation_identity_mode"
+          ]
+        },
+        "then": {
+          "properties": {
+            "collected_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+  
+      {
+        "oneOf": [
+          {
+            "properties": {
+              "value_numeric": {
+                "type": "number"
+              },
+              "value_text": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "value_numeric": {
+                "type": "null"
+              },
+              "value_text": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "properties": {
+              "value_numeric": {
+                "type": "null"
+              },
+              "value_text": {
+                "type": "null"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }

@@ -1,0 +1,152 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:factory-ax-lab:schema:equipment-context:1.1",
+    "title": "Factory AX Lab V2 Equipment Context",
+    "description": "Runtime equipment operational context contract for Factory AX Lab V2.",
+    "type": "object",
+    "additionalProperties": false,
+  
+    "required": [
+      "schema_version",
+      "equipment_id",
+      "operating_state",
+      "operating_phase",
+      "phase_seconds",
+      "operating_mode",
+      "commanded_state",
+      "availability_state",
+      "service_demand",
+      "control_targets",
+      "source",
+      "observed_at"
+    ],
+  
+    "properties": {
+      "schema_version": {
+        "type": "string",
+        "const": "1.1"
+      },
+  
+      "equipment_id": {
+        "type": "string",
+        "pattern": "^EQ-[0-9]{3}$"
+      },
+  
+      "operating_state": {
+        "type": "string",
+        "minLength": 1
+      },
+  
+      "operating_phase": {
+        "type": "string",
+        "enum": [
+          "INACTIVE",
+          "STARTING",
+          "RAMPING",
+          "STABLE",
+          "STOPPING",
+          "UNKNOWN"
+        ]
+      },
+  
+      "phase_seconds": {
+        "type": "integer",
+        "minimum": 0
+      },
+  
+      "operating_mode": {
+        "type": "string",
+        "enum": [
+          "AUTO",
+          "MANUAL",
+          "MAINTENANCE",
+          "OUT_OF_SERVICE",
+          "UNKNOWN"
+        ]
+      },
+  
+      "commanded_state": {
+        "type": "string",
+        "enum": [
+          "IDLE",
+          "START",
+          "RUNNING",
+          "STOP",
+          "STOPPED",
+          "UNKNOWN"
+        ]
+      },
+  
+      "availability_state": {
+        "type": "string",
+        "enum": [
+          "AVAILABLE",
+          "DEGRADED",
+          "UNAVAILABLE",
+          "UNKNOWN"
+        ]
+      },
+  
+      "service_demand": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "enum": [
+            "OFF",
+            "STANDBY",
+            "REQUIRED",
+            "UNKNOWN"
+          ]
+        }
+      },
+  
+      "control_targets": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+  
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_type",
+          "source_id"
+        ],
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "PLC",
+              "OPC_UA",
+              "SIMULATOR",
+              "DERIVED",
+              "SELF_TEST",
+              "UNKNOWN"
+            ]
+          },
+  
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+  
+      "observed_at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  }

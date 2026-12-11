@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:factory-ax-lab:schema:control-intent-profile:1.0",
+  "title": "Factory AX Lab V2 Control Intent Profile",
+  "description": "Defines normal control intent by batch state and equipment for design-time consistency validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "plant_id",
+    "validation_policy",
+    "batch_states"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plant_id": {
+      "type": "string",
+      "pattern": "^PLANT-[0-9]{3}$"
+    },
+    "validation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_warning_margin_ratio",
+        "recommended_warning_margin_ratio"
+      ],
+      "properties": {
+        "minimum_warning_margin_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "recommended_warning_margin_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "batch_states": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/batchStateIntent"
+      }
+    }
+  },
+  "$defs": {
+    "batchStateIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equipment"
+      ],
+      "properties": {
+        "equipment": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/equipmentIntent"
+          }
+        }
+      }
+    },
+    "equipmentIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operating_state": {
+          "type": "string",
+          "enum": [
+            "IDLE",
+            "STARTING",
+            "RUNNING",
+            "STOPPING",
+            "STOPPED",
+            "FILLING",
+            "HEATING",
+            "COOLING",
+            "TRANSFER",
+            "RECEIVING",
+            "COMPLETE",
+            "UNKNOWN"
+          ]
+        },
+        "operating_mode": {
+          "type": "string",
+          "enum": [
+            "AUTO",
+            "MANUAL",
+            "MAINTENANCE",
+            "OUT_OF_SERVICE",
+            "UNKNOWN"
+          ]
+        },
+        "availability_state": {
+          "type": "string",
+          "enum": [
+            "AVAILABLE",
+            "DEGRADED",
+            "UNAVAILABLE",
+            "UNKNOWN"
+          ]
+        },
+        "service_demand": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "OFF",
+              "STANDBY",
+              "REQUIRED",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "control_targets": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

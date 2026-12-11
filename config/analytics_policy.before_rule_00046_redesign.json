@@ -1,0 +1,2312 @@
+{
+  "schema_version": "1.1",
+  "policy_id": "ANALYTICS-ALLULOSE-001",
+  "plant_id": "PLANT-001",
+  "description": "Factory AX Lab V2 synthetic analytics reference policy. Thresholds are fictional simulation values and do not represent a real production facility. Calibrated against the Factory AX Lab V2 simulator process model and batch-state context.",
+  "defaults": {
+    "condition_levels": [
+      "NORMAL",
+      "WARNING",
+      "CRITICAL"
+    ],
+    "minimum_samples": 5
+  },
+  "severity_policy": {
+    "priority": [
+      "NORMAL",
+      "WARNING",
+      "CRITICAL"
+    ]
+  },
+  "decision_policy": {
+    "NORMAL": {
+      "severity": "INFO",
+      "decision": "NO_ACTION"
+    },
+    "WARNING": {
+      "severity": "WARNING",
+      "decision": "REVIEW_REQUIRED"
+    },
+    "CRITICAL": {
+      "severity": "CRITICAL",
+      "decision": "IMMEDIATE_REVIEW"
+    }
+  },
+  "equipment_policies": [
+    {
+      "equipment_id": "EQ-101",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00001",
+          "enabled": true,
+          "measurement_type": "Temperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 36.5,
+          "critical_threshold": 37.5,
+          "reason_codes": {
+            "warning": "HIGH_SEED_FERMENTER_TEMPERATURE",
+            "critical": "CRITICAL_SEED_FERMENTER_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated seed fermenter temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00002",
+          "enabled": true,
+          "measurement_type": "Pressure",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 1.65,
+          "critical_threshold": 1.75,
+          "reason_codes": {
+            "warning": "HIGH_SEED_FERMENTER_PRESSURE",
+            "critical": "CRITICAL_SEED_FERMENTER_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated seed fermenter pressure.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00003",
+          "enabled": true,
+          "measurement_type": "pH",
+          "rule_type": "OUTSIDE_RANGE",
+          "warning_range": {
+            "min": 4.9,
+            "max": 6.5
+          },
+          "critical_range": {
+            "min": 4.6,
+            "max": 6.8
+          },
+          "reason_codes": {
+            "warning": "SEED_FERMENTER_PH_OUT_OF_RANGE",
+            "critical": "SEED_FERMENTER_PH_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects abnormal seed fermenter pH.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00004",
+          "enabled": true,
+          "measurement_type": "DissolvedOxygen",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 15.0,
+          "critical_threshold": 8.0,
+          "reason_codes": {
+            "warning": "LOW_SEED_DISSOLVED_OXYGEN",
+            "critical": "CRITICAL_LOW_SEED_DISSOLVED_OXYGEN"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient dissolved oxygen.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00005",
+          "enabled": true,
+          "measurement_type": "EquipmentStatus",
+          "rule_type": "EXPECTED_STATE",
+          "expected_values": [
+            "IDLE",
+            "FILLING",
+            "HEATING",
+            "RUNNING",
+            "COOLING",
+            "TRANSFER",
+            "COMPLETE"
+          ],
+          "reason_codes": {
+            "warning": "SEED_FERMENTER_STATUS_ABNORMAL",
+            "critical": "SEED_FERMENTER_STATUS_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Checks the reported seed fermenter operating state."
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00001",
+          "enabled": true,
+          "measurement_type": "Temperature",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 1.5,
+          "critical_change": 3.0,
+          "reason_codes": {
+            "warning": "RAPID_SEED_TEMPERATURE_RISE",
+            "critical": "CRITICAL_SEED_TEMPERATURE_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid increase in seed fermenter temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "trend_id": "TREND-00002",
+          "enabled": true,
+          "measurement_type": "Pressure",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 0.15,
+          "critical_change": 0.3,
+          "reason_codes": {
+            "warning": "RAPID_SEED_PRESSURE_RISE",
+            "critical": "CRITICAL_SEED_PRESSURE_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid increase in seed fermenter pressure.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "HIGH_SEED_FERMENTER_TEMPERATURE": [
+          "Verify the seed fermenter temperature measurement.",
+          "Review the cooling system condition.",
+          "Review the recent temperature trend."
+        ],
+        "CRITICAL_SEED_FERMENTER_TEMPERATURE": [
+          "Request immediate operator review.",
+          "Verify the temperature sensor and cooling system.",
+          "Review related process measurements before control action."
+        ],
+        "HIGH_SEED_FERMENTER_PRESSURE": [
+          "Verify the seed fermenter pressure measurement.",
+          "Review the venting and gas supply condition."
+        ],
+        "CRITICAL_SEED_FERMENTER_PRESSURE": [
+          "Request immediate operator review.",
+          "Verify pressure measurement and vessel operating condition."
+        ],
+        "SEED_FERMENTER_PH_OUT_OF_RANGE": [
+          "Verify the pH measurement.",
+          "Review recent pH and feed trends."
+        ],
+        "SEED_FERMENTER_PH_CRITICAL": [
+          "Request immediate process review.",
+          "Verify the pH sensor before any corrective action."
+        ],
+        "LOW_SEED_DISSOLVED_OXYGEN": [
+          "Review aeration and agitator conditions.",
+          "Verify the dissolved oxygen measurement."
+        ],
+        "CRITICAL_LOW_SEED_DISSOLVED_OXYGEN": [
+          "Request immediate operator review.",
+          "Verify aeration, agitation, and dissolved oxygen measurement."
+        ],
+        "SEED_FERMENTER_STATUS_ABNORMAL": [
+          "Review the seed fermenter operating state."
+        ],
+        "SEED_FERMENTER_STATUS_CRITICAL": [
+          "Review alarms and equipment availability immediately."
+        ],
+        "RAPID_SEED_TEMPERATURE_RISE": [
+          "Review the recent seed fermenter temperature trend.",
+          "Check the cooling response."
+        ],
+        "CRITICAL_SEED_TEMPERATURE_RISE": [
+          "Request immediate operator review.",
+          "Verify cooling performance and temperature measurement."
+        ],
+        "RAPID_SEED_PRESSURE_RISE": [
+          "Review the recent seed fermenter pressure trend."
+        ],
+        "CRITICAL_SEED_PRESSURE_RISE": [
+          "Request immediate operator review.",
+          "Verify the pressure path and venting condition."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-102",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00006",
+          "enabled": true,
+          "measurement_type": "FeedAmount",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 5.0,
+          "critical_threshold": 1.0,
+          "reason_codes": {
+            "warning": "LOW_SEED_FEED_AMOUNT",
+            "critical": "CRITICAL_LOW_SEED_FEED_AMOUNT"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient seed feed amount.",
+          "applicable_when": {
+            "batch_states": [
+              "FILLING"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00003",
+          "enabled": true,
+          "measurement_type": "FeedAmount",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 5.0,
+          "critical_change": 10.0,
+          "reason_codes": {
+            "warning": "RAPID_SEED_FEED_REDUCTION",
+            "critical": "CRITICAL_SEED_FEED_REDUCTION"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid fall in seed feed amount.",
+          "applicable_when": {
+            "batch_states": [
+              "FILLING"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "LOW_SEED_FEED_AMOUNT": [
+          "Verify feed availability and measurement.",
+          "Review the seed feed system operating condition."
+        ],
+        "CRITICAL_LOW_SEED_FEED_AMOUNT": [
+          "Request immediate operator review.",
+          "Verify the feed path and supply condition."
+        ],
+        "RAPID_SEED_FEED_REDUCTION": [
+          "Review the recent seed feed trend."
+        ],
+        "CRITICAL_SEED_FEED_REDUCTION": [
+          "Request immediate review of the seed feed system."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-201",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00007",
+          "enabled": true,
+          "measurement_type": "Temperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 37.8,
+          "critical_threshold": 38.8,
+          "reason_codes": {
+            "warning": "HIGH_MAIN_FERMENTER_TEMPERATURE",
+            "critical": "CRITICAL_MAIN_FERMENTER_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated main fermenter temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00008",
+          "enabled": true,
+          "measurement_type": "Pressure",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 1.85,
+          "critical_threshold": 1.95,
+          "reason_codes": {
+            "warning": "HIGH_MAIN_FERMENTER_PRESSURE",
+            "critical": "CRITICAL_MAIN_FERMENTER_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated main fermenter pressure.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00009",
+          "enabled": true,
+          "measurement_type": "pH",
+          "rule_type": "OUTSIDE_RANGE",
+          "warning_range": {
+            "min": 4.7,
+            "max": 6.4
+          },
+          "critical_range": {
+            "min": 4.4,
+            "max": 6.7
+          },
+          "reason_codes": {
+            "warning": "MAIN_FERMENTER_PH_OUT_OF_RANGE",
+            "critical": "MAIN_FERMENTER_PH_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects abnormal main fermenter pH.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00010",
+          "enabled": true,
+          "measurement_type": "DissolvedOxygen",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 10.0,
+          "critical_threshold": 6.0,
+          "reason_codes": {
+            "warning": "LOW_MAIN_DISSOLVED_OXYGEN",
+            "critical": "CRITICAL_LOW_MAIN_DISSOLVED_OXYGEN"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient dissolved oxygen in the main fermenter.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00011",
+          "enabled": true,
+          "measurement_type": "EquipmentStatus",
+          "rule_type": "EXPECTED_STATE",
+          "expected_values": [
+            "IDLE",
+            "FILLING",
+            "HEATING",
+            "RUNNING",
+            "COOLING",
+            "TRANSFER",
+            "COMPLETE"
+          ],
+          "reason_codes": {
+            "warning": "MAIN_FERMENTER_STATUS_ABNORMAL",
+            "critical": "MAIN_FERMENTER_STATUS_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Checks the main fermenter operating state."
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00004",
+          "enabled": true,
+          "measurement_type": "Temperature",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 1.5,
+          "critical_change": 3.0,
+          "reason_codes": {
+            "warning": "RAPID_MAIN_TEMPERATURE_RISE",
+            "critical": "CRITICAL_MAIN_TEMPERATURE_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid increase in main fermenter temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "trend_id": "TREND-00005",
+          "enabled": true,
+          "measurement_type": "Pressure",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 0.2,
+          "critical_change": 0.4,
+          "reason_codes": {
+            "warning": "RAPID_MAIN_PRESSURE_RISE",
+            "critical": "CRITICAL_MAIN_PRESSURE_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid increase in main fermenter pressure.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "HIGH_MAIN_FERMENTER_TEMPERATURE": [
+          "Verify the main fermenter temperature measurement.",
+          "Review cooling performance."
+        ],
+        "CRITICAL_MAIN_FERMENTER_TEMPERATURE": [
+          "Request immediate operator review.",
+          "Verify cooling and temperature measurement."
+        ],
+        "HIGH_MAIN_FERMENTER_PRESSURE": [
+          "Verify the main fermenter pressure measurement.",
+          "Review gas supply and venting."
+        ],
+        "CRITICAL_MAIN_FERMENTER_PRESSURE": [
+          "Request immediate operator review.",
+          "Verify vessel pressure condition."
+        ],
+        "MAIN_FERMENTER_PH_OUT_OF_RANGE": [
+          "Verify the pH measurement.",
+          "Review recent feed and pH trends."
+        ],
+        "MAIN_FERMENTER_PH_CRITICAL": [
+          "Request immediate process review."
+        ],
+        "LOW_MAIN_DISSOLVED_OXYGEN": [
+          "Review aeration and agitator conditions."
+        ],
+        "CRITICAL_LOW_MAIN_DISSOLVED_OXYGEN": [
+          "Request immediate operator review.",
+          "Verify aeration and dissolved oxygen measurement."
+        ],
+        "MAIN_FERMENTER_STATUS_ABNORMAL": [
+          "Review the main fermenter operating state."
+        ],
+        "MAIN_FERMENTER_STATUS_CRITICAL": [
+          "Review equipment alarms immediately."
+        ],
+        "RAPID_MAIN_TEMPERATURE_RISE": [
+          "Review the recent main fermenter temperature trend."
+        ],
+        "CRITICAL_MAIN_TEMPERATURE_RISE": [
+          "Request immediate review of cooling performance."
+        ],
+        "RAPID_MAIN_PRESSURE_RISE": [
+          "Review the recent main fermenter pressure trend."
+        ],
+        "CRITICAL_MAIN_PRESSURE_RISE": [
+          "Request immediate review of pressure and venting conditions."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-202",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00012",
+          "enabled": true,
+          "measurement_type": "FeedAmount",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 10.0,
+          "critical_threshold": 3.0,
+          "reason_codes": {
+            "warning": "LOW_MAIN_FEED_AMOUNT",
+            "critical": "CRITICAL_LOW_MAIN_FEED_AMOUNT"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient main fermenter feed amount.",
+          "applicable_when": {
+            "batch_states": [
+              "FILLING"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00006",
+          "enabled": true,
+          "measurement_type": "FeedAmount",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 8.0,
+          "critical_change": 15.0,
+          "reason_codes": {
+            "warning": "RAPID_MAIN_FEED_REDUCTION",
+            "critical": "CRITICAL_MAIN_FEED_REDUCTION"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid reduction in main fermenter feed amount.",
+          "applicable_when": {
+            "batch_states": [
+              "FILLING"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "LOW_MAIN_FEED_AMOUNT": [
+          "Verify feed availability and measurement."
+        ],
+        "CRITICAL_LOW_MAIN_FEED_AMOUNT": [
+          "Request immediate operator review of the main feed system."
+        ],
+        "RAPID_MAIN_FEED_REDUCTION": [
+          "Review the recent main feed trend."
+        ],
+        "CRITICAL_MAIN_FEED_REDUCTION": [
+          "Verify the main feed path immediately."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-301",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00013",
+          "enabled": true,
+          "measurement_type": "Vibration",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 3.5,
+          "critical_threshold": 4.5,
+          "reason_codes": {
+            "warning": "HIGH_CENTRIFUGE_VIBRATION",
+            "critical": "CRITICAL_CENTRIFUGE_VIBRATION"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects excessive centrifuge vibration.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00014",
+          "enabled": true,
+          "measurement_type": "Torque",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 58.0,
+          "critical_threshold": 65.0,
+          "reason_codes": {
+            "warning": "HIGH_CENTRIFUGE_TORQUE",
+            "critical": "CRITICAL_CENTRIFUGE_TORQUE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects excessive centrifuge torque.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00015",
+          "enabled": true,
+          "measurement_type": "MotorCurrent",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 34.0,
+          "critical_threshold": 38.0,
+          "reason_codes": {
+            "warning": "HIGH_CENTRIFUGE_MOTOR_CURRENT",
+            "critical": "CRITICAL_CENTRIFUGE_MOTOR_CURRENT"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects excessive centrifuge motor current.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00016",
+          "enabled": true,
+          "measurement_type": "BearingTemperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 65.0,
+          "critical_threshold": 72.0,
+          "reason_codes": {
+            "warning": "HIGH_CENTRIFUGE_BEARING_TEMPERATURE",
+            "critical": "CRITICAL_CENTRIFUGE_BEARING_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated centrifuge bearing temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00017",
+          "enabled": true,
+          "measurement_type": "AlarmStatus",
+          "rule_type": "EXPECTED_STATE",
+          "expected_values": [
+            "NORMAL"
+          ],
+          "reason_codes": {
+            "warning": "CENTRIFUGE_ALARM_ACTIVE",
+            "critical": "CENTRIFUGE_CRITICAL_ALARM_ACTIVE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Checks the centrifuge alarm state.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00007",
+          "enabled": true,
+          "measurement_type": "Vibration",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 1.5,
+          "critical_change": 3.0,
+          "reason_codes": {
+            "warning": "RAPID_CENTRIFUGE_VIBRATION_RISE",
+            "critical": "CRITICAL_CENTRIFUGE_VIBRATION_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid centrifuge vibration growth.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "trend_id": "TREND-00008",
+          "enabled": true,
+          "measurement_type": "BearingTemperature",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 5.0,
+          "critical_change": 10.0,
+          "reason_codes": {
+            "warning": "RAPID_BEARING_TEMPERATURE_RISE",
+            "critical": "CRITICAL_BEARING_TEMPERATURE_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid centrifuge bearing temperature growth.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "HIGH_CENTRIFUGE_VIBRATION": [
+          "Verify the vibration measurement.",
+          "Review bowl balance and bearing condition."
+        ],
+        "CRITICAL_CENTRIFUGE_VIBRATION": [
+          "Request immediate operator review.",
+          "Review mechanical condition before continued operation."
+        ],
+        "HIGH_CENTRIFUGE_TORQUE": [
+          "Review solids loading and differential speed."
+        ],
+        "CRITICAL_CENTRIFUGE_TORQUE": [
+          "Request immediate mechanical and process review."
+        ],
+        "HIGH_CENTRIFUGE_MOTOR_CURRENT": [
+          "Review motor load and centrifuge operating condition."
+        ],
+        "CRITICAL_CENTRIFUGE_MOTOR_CURRENT": [
+          "Request immediate electrical and mechanical review."
+        ],
+        "HIGH_CENTRIFUGE_BEARING_TEMPERATURE": [
+          "Review bearing lubrication and vibration trend."
+        ],
+        "CRITICAL_CENTRIFUGE_BEARING_TEMPERATURE": [
+          "Request immediate bearing condition review."
+        ],
+        "CENTRIFUGE_ALARM_ACTIVE": [
+          "Review the active centrifuge alarm."
+        ],
+        "CENTRIFUGE_CRITICAL_ALARM_ACTIVE": [
+          "Request immediate operator review of centrifuge alarms."
+        ],
+        "RAPID_CENTRIFUGE_VIBRATION_RISE": [
+          "Review recent vibration and torque trends."
+        ],
+        "CRITICAL_CENTRIFUGE_VIBRATION_RISE": [
+          "Request immediate mechanical inspection."
+        ],
+        "RAPID_BEARING_TEMPERATURE_RISE": [
+          "Review recent bearing temperature and vibration trends."
+        ],
+        "CRITICAL_BEARING_TEMPERATURE_RISE": [
+          "Request immediate bearing and lubrication review."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-302",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00018",
+          "enabled": true,
+          "measurement_type": "FeedFlowRate",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 15.0,
+          "critical_threshold": 8.0,
+          "reason_codes": {
+            "warning": "LOW_CENTRIFUGE_FEED_FLOW",
+            "critical": "CRITICAL_LOW_CENTRIFUGE_FEED_FLOW"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient centrifuge feed flow.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00019",
+          "enabled": true,
+          "measurement_type": "FeedTemperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 42.0,
+          "critical_threshold": 48.0,
+          "reason_codes": {
+            "warning": "HIGH_CENTRIFUGE_FEED_TEMPERATURE",
+            "critical": "CRITICAL_CENTRIFUGE_FEED_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects excessive centrifuge feed temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00009",
+          "enabled": true,
+          "measurement_type": "FeedFlowRate",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 10.0,
+          "critical_change": 20.0,
+          "reason_codes": {
+            "warning": "RAPID_CENTRIFUGE_FEED_FLOW_FALL",
+            "critical": "CRITICAL_CENTRIFUGE_FEED_FLOW_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid fall in centrifuge feed flow.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "LOW_CENTRIFUGE_FEED_FLOW": [
+          "Verify feed flow measurement and pump condition."
+        ],
+        "CRITICAL_LOW_CENTRIFUGE_FEED_FLOW": [
+          "Request immediate review of the centrifuge feed path."
+        ],
+        "HIGH_CENTRIFUGE_FEED_TEMPERATURE": [
+          "Verify feed temperature and upstream cooling."
+        ],
+        "CRITICAL_CENTRIFUGE_FEED_TEMPERATURE": [
+          "Request immediate process review."
+        ],
+        "RAPID_CENTRIFUGE_FEED_FLOW_FALL": [
+          "Review recent feed flow trend."
+        ],
+        "CRITICAL_CENTRIFUGE_FEED_FLOW_FALL": [
+          "Verify feed pump and line condition immediately."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-401",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00020",
+          "enabled": true,
+          "measurement_type": "ColumnTemperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 62.0,
+          "critical_threshold": 68.0,
+          "reason_codes": {
+            "warning": "HIGH_ISOMERIZATION_TEMPERATURE",
+            "critical": "CRITICAL_ISOMERIZATION_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated isomerization column temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00021",
+          "enabled": true,
+          "measurement_type": "ColumnPressure",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 2.3,
+          "critical_threshold": 2.6,
+          "reason_codes": {
+            "warning": "HIGH_ISOMERIZATION_PRESSURE",
+            "critical": "CRITICAL_ISOMERIZATION_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated isomerization column pressure.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00022",
+          "enabled": true,
+          "measurement_type": "DifferentialPressure",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 0.65,
+          "critical_threshold": 0.85,
+          "reason_codes": {
+            "warning": "HIGH_ISOMERIZATION_DIFFERENTIAL_PRESSURE",
+            "critical": "CRITICAL_ISOMERIZATION_DIFFERENTIAL_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects possible restriction in the isomerization column.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00023",
+          "enabled": true,
+          "measurement_type": "ConversionRate",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 40.0,
+          "critical_threshold": 32.0,
+          "reason_codes": {
+            "warning": "LOW_ISOMERIZATION_CONVERSION_RATE",
+            "critical": "CRITICAL_LOW_ISOMERIZATION_CONVERSION_RATE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects reduced isomerization conversion.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00010",
+          "enabled": true,
+          "measurement_type": "DifferentialPressure",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 0.2,
+          "critical_change": 0.4,
+          "reason_codes": {
+            "warning": "RAPID_ISOMERIZATION_DP_RISE",
+            "critical": "CRITICAL_ISOMERIZATION_DP_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid differential pressure growth.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "trend_id": "TREND-00011",
+          "enabled": true,
+          "measurement_type": "ConversionRate",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 5.0,
+          "critical_change": 10.0,
+          "reason_codes": {
+            "warning": "RAPID_CONVERSION_RATE_FALL",
+            "critical": "CRITICAL_CONVERSION_RATE_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid decline in conversion rate.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "HIGH_ISOMERIZATION_TEMPERATURE": [
+          "Verify column temperature and heating conditions."
+        ],
+        "CRITICAL_ISOMERIZATION_TEMPERATURE": [
+          "Request immediate process review."
+        ],
+        "HIGH_ISOMERIZATION_PRESSURE": [
+          "Verify pressure measurement and outlet condition."
+        ],
+        "CRITICAL_ISOMERIZATION_PRESSURE": [
+          "Request immediate pressure condition review."
+        ],
+        "HIGH_ISOMERIZATION_DIFFERENTIAL_PRESSURE": [
+          "Review possible column restriction."
+        ],
+        "CRITICAL_ISOMERIZATION_DIFFERENTIAL_PRESSURE": [
+          "Request immediate inspection of column flow restriction."
+        ],
+        "LOW_ISOMERIZATION_CONVERSION_RATE": [
+          "Review temperature, pH, flow, and concentration conditions."
+        ],
+        "CRITICAL_LOW_ISOMERIZATION_CONVERSION_RATE": [
+          "Request immediate process performance review."
+        ],
+        "RAPID_ISOMERIZATION_DP_RISE": [
+          "Review recent column differential pressure trend."
+        ],
+        "CRITICAL_ISOMERIZATION_DP_RISE": [
+          "Request immediate review for column blockage."
+        ],
+        "RAPID_CONVERSION_RATE_FALL": [
+          "Review recent conversion and inlet condition trends."
+        ],
+        "CRITICAL_CONVERSION_RATE_FALL": [
+          "Request immediate process performance review."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-402",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00024",
+          "enabled": true,
+          "measurement_type": "InletFlowRate",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 15.0,
+          "critical_threshold": 8.0,
+          "reason_codes": {
+            "warning": "LOW_ISOMERIZATION_INLET_FLOW",
+            "critical": "CRITICAL_LOW_ISOMERIZATION_INLET_FLOW"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient isomerization inlet flow.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00025",
+          "enabled": true,
+          "measurement_type": "InletTemperature",
+          "rule_type": "OUTSIDE_RANGE",
+          "warning_range": {
+            "min": 27.0,
+            "max": 42.0
+          },
+          "critical_range": {
+            "min": 22.0,
+            "max": 48.0
+          },
+          "reason_codes": {
+            "warning": "ISOMERIZATION_INLET_TEMPERATURE_OUT_OF_RANGE",
+            "critical": "ISOMERIZATION_INLET_TEMPERATURE_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects abnormal isomerization inlet temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00012",
+          "enabled": true,
+          "measurement_type": "InletFlowRate",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 10.0,
+          "critical_change": 20.0,
+          "reason_codes": {
+            "warning": "RAPID_ISOMERIZATION_INLET_FLOW_FALL",
+            "critical": "CRITICAL_ISOMERIZATION_INLET_FLOW_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects a rapid fall in isomerization inlet flow.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "LOW_ISOMERIZATION_INLET_FLOW": [
+          "Verify inlet flow measurement and feed pump condition."
+        ],
+        "CRITICAL_LOW_ISOMERIZATION_INLET_FLOW": [
+          "Request immediate review of the isomerization feed path."
+        ],
+        "ISOMERIZATION_INLET_TEMPERATURE_OUT_OF_RANGE": [
+          "Verify inlet temperature and heat exchange conditions."
+        ],
+        "ISOMERIZATION_INLET_TEMPERATURE_CRITICAL": [
+          "Request immediate process review."
+        ],
+        "RAPID_ISOMERIZATION_INLET_FLOW_FALL": [
+          "Review recent inlet flow trend."
+        ],
+        "CRITICAL_ISOMERIZATION_INLET_FLOW_FALL": [
+          "Verify the feed pump and inlet path immediately."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-501",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00026",
+          "enabled": true,
+          "measurement_type": "ColumnPressure",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 2.9,
+          "critical_threshold": 3.2,
+          "reason_codes": {
+            "warning": "HIGH_SEPARATION_COLUMN_PRESSURE",
+            "critical": "CRITICAL_SEPARATION_COLUMN_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated separation column pressure.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00027",
+          "enabled": true,
+          "measurement_type": "DifferentialPressure",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 0.9,
+          "critical_threshold": 1.1,
+          "reason_codes": {
+            "warning": "HIGH_SEPARATION_DIFFERENTIAL_PRESSURE",
+            "critical": "CRITICAL_SEPARATION_DIFFERENTIAL_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects possible separation column restriction.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00028",
+          "enabled": true,
+          "measurement_type": "Purity",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 90.0,
+          "critical_threshold": 85.0,
+          "reason_codes": {
+            "warning": "LOW_SEPARATION_PRODUCT_PURITY",
+            "critical": "CRITICAL_LOW_SEPARATION_PRODUCT_PURITY"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects reduced product purity after separation.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00029",
+          "enabled": true,
+          "measurement_type": "EquipmentStatus",
+          "rule_type": "EXPECTED_STATE",
+          "expected_values": [
+            "IDLE",
+            "RUNNING"
+          ],
+          "reason_codes": {
+            "warning": "SEPARATION_COLUMN_STATUS_ABNORMAL",
+            "critical": "SEPARATION_COLUMN_STATUS_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Checks the separation column operating state.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00013",
+          "enabled": true,
+          "measurement_type": "DifferentialPressure",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 0.2,
+          "critical_change": 0.4,
+          "reason_codes": {
+            "warning": "RAPID_SEPARATION_DP_RISE",
+            "critical": "CRITICAL_SEPARATION_DP_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid separation column differential pressure growth.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "trend_id": "TREND-00014",
+          "enabled": true,
+          "measurement_type": "Purity",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 2.0,
+          "critical_change": 5.0,
+          "reason_codes": {
+            "warning": "RAPID_PRODUCT_PURITY_FALL",
+            "critical": "CRITICAL_PRODUCT_PURITY_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid product purity degradation.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "HIGH_SEPARATION_COLUMN_PRESSURE": [
+          "Verify column pressure and outlet condition."
+        ],
+        "CRITICAL_SEPARATION_COLUMN_PRESSURE": [
+          "Request immediate pressure condition review."
+        ],
+        "HIGH_SEPARATION_DIFFERENTIAL_PRESSURE": [
+          "Review possible separation column restriction."
+        ],
+        "CRITICAL_SEPARATION_DIFFERENTIAL_PRESSURE": [
+          "Request immediate inspection for restriction."
+        ],
+        "LOW_SEPARATION_PRODUCT_PURITY": [
+          "Review feed condition and column performance."
+        ],
+        "CRITICAL_LOW_SEPARATION_PRODUCT_PURITY": [
+          "Request immediate product quality review."
+        ],
+        "SEPARATION_COLUMN_STATUS_ABNORMAL": [
+          "Review the separation column operating state."
+        ],
+        "SEPARATION_COLUMN_STATUS_CRITICAL": [
+          "Review equipment alarms immediately."
+        ],
+        "RAPID_SEPARATION_DP_RISE": [
+          "Review recent differential pressure trend."
+        ],
+        "CRITICAL_SEPARATION_DP_RISE": [
+          "Request immediate column condition review."
+        ],
+        "RAPID_PRODUCT_PURITY_FALL": [
+          "Review recent purity and concentration trends."
+        ],
+        "CRITICAL_PRODUCT_PURITY_FALL": [
+          "Request immediate product quality review."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-502",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00030",
+          "enabled": true,
+          "measurement_type": "FeedFlowRate",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 15.0,
+          "critical_threshold": 7.0,
+          "reason_codes": {
+            "warning": "LOW_SEPARATION_FEED_FLOW",
+            "critical": "CRITICAL_LOW_SEPARATION_FEED_FLOW"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient separation feed flow.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00031",
+          "enabled": true,
+          "measurement_type": "FeedTemperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 62.0,
+          "critical_threshold": 68.0,
+          "reason_codes": {
+            "warning": "HIGH_SEPARATION_FEED_TEMPERATURE",
+            "critical": "CRITICAL_SEPARATION_FEED_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects excessive separation feed temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00015",
+          "enabled": true,
+          "measurement_type": "FeedFlowRate",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 8.0,
+          "critical_change": 16.0,
+          "reason_codes": {
+            "warning": "RAPID_SEPARATION_FEED_FLOW_FALL",
+            "critical": "CRITICAL_SEPARATION_FEED_FLOW_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid separation feed flow reduction.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "LOW_SEPARATION_FEED_FLOW": [
+          "Verify feed flow measurement and pump condition."
+        ],
+        "CRITICAL_LOW_SEPARATION_FEED_FLOW": [
+          "Request immediate review of the separation feed path."
+        ],
+        "HIGH_SEPARATION_FEED_TEMPERATURE": [
+          "Verify feed temperature and upstream condition."
+        ],
+        "CRITICAL_SEPARATION_FEED_TEMPERATURE": [
+          "Request immediate process review."
+        ],
+        "RAPID_SEPARATION_FEED_FLOW_FALL": [
+          "Review recent feed flow trend."
+        ],
+        "CRITICAL_SEPARATION_FEED_FLOW_FALL": [
+          "Verify the feed path immediately."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-601",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00032",
+          "enabled": true,
+          "measurement_type": "Temperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 73.0,
+          "critical_threshold": 80.0,
+          "reason_codes": {
+            "warning": "HIGH_CONCENTRATOR_TEMPERATURE",
+            "critical": "CRITICAL_CONCENTRATOR_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated concentrator temperature.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00033",
+          "enabled": true,
+          "measurement_type": "Pressure",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 1.2,
+          "critical_threshold": 1.5,
+          "reason_codes": {
+            "warning": "HIGH_CONCENTRATOR_PRESSURE",
+            "critical": "CRITICAL_CONCENTRATOR_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated concentrator pressure.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00034",
+          "enabled": true,
+          "measurement_type": "ProductConcentration",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 45.0,
+          "critical_threshold": 35.0,
+          "reason_codes": {
+            "warning": "LOW_PRODUCT_CONCENTRATION",
+            "critical": "CRITICAL_LOW_PRODUCT_CONCENTRATION"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient product concentration.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00035",
+          "enabled": true,
+          "measurement_type": "EquipmentStatus",
+          "rule_type": "EXPECTED_STATE",
+          "expected_values": [
+            "IDLE",
+            "RUNNING"
+          ],
+          "reason_codes": {
+            "warning": "CONCENTRATOR_STATUS_ABNORMAL",
+            "critical": "CONCENTRATOR_STATUS_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Checks the concentrator operating state.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00016",
+          "enabled": true,
+          "measurement_type": "Temperature",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 4.0,
+          "critical_change": 8.0,
+          "reason_codes": {
+            "warning": "RAPID_CONCENTRATOR_TEMPERATURE_RISE",
+            "critical": "CRITICAL_CONCENTRATOR_TEMPERATURE_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid concentrator temperature growth.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "trend_id": "TREND-00017",
+          "enabled": true,
+          "measurement_type": "ProductConcentration",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 3.0,
+          "critical_change": 7.0,
+          "reason_codes": {
+            "warning": "RAPID_PRODUCT_CONCENTRATION_FALL",
+            "critical": "CRITICAL_PRODUCT_CONCENTRATION_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid product concentration degradation.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "HIGH_CONCENTRATOR_TEMPERATURE": [
+          "Verify temperature measurement and heating condition."
+        ],
+        "CRITICAL_CONCENTRATOR_TEMPERATURE": [
+          "Request immediate operator review."
+        ],
+        "HIGH_CONCENTRATOR_PRESSURE": [
+          "Verify pressure and vapor outlet conditions."
+        ],
+        "CRITICAL_CONCENTRATOR_PRESSURE": [
+          "Request immediate pressure condition review."
+        ],
+        "LOW_PRODUCT_CONCENTRATION": [
+          "Review feed, temperature, pressure, and concentration measurements."
+        ],
+        "CRITICAL_LOW_PRODUCT_CONCENTRATION": [
+          "Request immediate process performance review."
+        ],
+        "CONCENTRATOR_STATUS_ABNORMAL": [
+          "Review the concentrator operating state."
+        ],
+        "CONCENTRATOR_STATUS_CRITICAL": [
+          "Review equipment alarms immediately."
+        ],
+        "RAPID_CONCENTRATOR_TEMPERATURE_RISE": [
+          "Review the recent temperature trend."
+        ],
+        "CRITICAL_CONCENTRATOR_TEMPERATURE_RISE": [
+          "Request immediate review of concentrator heating."
+        ],
+        "RAPID_PRODUCT_CONCENTRATION_FALL": [
+          "Review recent product concentration trend."
+        ],
+        "CRITICAL_PRODUCT_CONCENTRATION_FALL": [
+          "Request immediate process quality review."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-602",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00036",
+          "enabled": true,
+          "measurement_type": "FeedFlowRate",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 10.0,
+          "critical_threshold": 3.0,
+          "reason_codes": {
+            "warning": "LOW_CONCENTRATOR_FEED_FLOW",
+            "critical": "CRITICAL_LOW_CONCENTRATOR_FEED_FLOW"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient concentrator feed flow.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00018",
+          "enabled": true,
+          "measurement_type": "FeedFlowRate",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 7.0,
+          "critical_change": 14.0,
+          "reason_codes": {
+            "warning": "RAPID_CONCENTRATOR_FEED_FLOW_FALL",
+            "critical": "CRITICAL_CONCENTRATOR_FEED_FLOW_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid concentrator feed flow reduction.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "LOW_CONCENTRATOR_FEED_FLOW": [
+          "Verify feed measurement and pump condition."
+        ],
+        "CRITICAL_LOW_CONCENTRATOR_FEED_FLOW": [
+          "Request immediate review of the concentrator feed path."
+        ],
+        "RAPID_CONCENTRATOR_FEED_FLOW_FALL": [
+          "Review recent feed flow trend."
+        ],
+        "CRITICAL_CONCENTRATOR_FEED_FLOW_FALL": [
+          "Verify feed pump and line condition immediately."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-701",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00037",
+          "enabled": true,
+          "measurement_type": "ProductTemperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 36.0,
+          "critical_threshold": 42.0,
+          "reason_codes": {
+            "warning": "HIGH_PRODUCT_TANK_TEMPERATURE",
+            "critical": "CRITICAL_PRODUCT_TANK_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated product tank temperature."
+        },
+        {
+          "rule_id": "RULE-00038",
+          "enabled": true,
+          "measurement_type": "TankLevel",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 85.0,
+          "critical_threshold": 95.0,
+          "reason_codes": {
+            "warning": "HIGH_PRODUCT_TANK_LEVEL",
+            "critical": "CRITICAL_PRODUCT_TANK_LEVEL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects high product tank level."
+        },
+        {
+          "rule_id": "RULE-00039",
+          "enabled": true,
+          "measurement_type": "EquipmentStatus",
+          "rule_type": "EXPECTED_STATE",
+          "expected_values": [
+            "IDLE",
+            "RECEIVING",
+            "COMPLETE"
+          ],
+          "reason_codes": {
+            "warning": "PRODUCT_TANK_STATUS_ABNORMAL",
+            "critical": "PRODUCT_TANK_STATUS_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Checks the product tank operating state."
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00019",
+          "enabled": true,
+          "measurement_type": "ProductTemperature",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 3.0,
+          "critical_change": 6.0,
+          "reason_codes": {
+            "warning": "RAPID_PRODUCT_TEMPERATURE_RISE",
+            "critical": "CRITICAL_PRODUCT_TEMPERATURE_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid product temperature growth.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "HIGH_PRODUCT_TANK_TEMPERATURE": [
+          "Verify product temperature and tank cooling condition."
+        ],
+        "CRITICAL_PRODUCT_TANK_TEMPERATURE": [
+          "Request immediate product storage review."
+        ],
+        "HIGH_PRODUCT_TANK_LEVEL": [
+          "Review tank inflow, outflow, and level measurement."
+        ],
+        "CRITICAL_PRODUCT_TANK_LEVEL": [
+          "Request immediate operator review of tank capacity."
+        ],
+        "PRODUCT_TANK_STATUS_ABNORMAL": [
+          "Review the product tank operating state."
+        ],
+        "PRODUCT_TANK_STATUS_CRITICAL": [
+          "Review tank equipment alarms immediately."
+        ],
+        "RAPID_PRODUCT_TEMPERATURE_RISE": [
+          "Review recent product temperature trend."
+        ],
+        "CRITICAL_PRODUCT_TEMPERATURE_RISE": [
+          "Request immediate review of product storage conditions."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-702",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00040",
+          "enabled": true,
+          "measurement_type": "AlluloseConcentration",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 45.0,
+          "critical_threshold": 35.0,
+          "reason_codes": {
+            "warning": "LOW_FINAL_ALLULOSE_CONCENTRATION",
+            "critical": "CRITICAL_LOW_FINAL_ALLULOSE_CONCENTRATION"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient final allulose concentration.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00041",
+          "enabled": true,
+          "measurement_type": "Purity",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 90.0,
+          "critical_threshold": 85.0,
+          "reason_codes": {
+            "warning": "LOW_FINAL_PRODUCT_PURITY",
+            "critical": "CRITICAL_LOW_FINAL_PRODUCT_PURITY"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient final product purity.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00042",
+          "enabled": true,
+          "measurement_type": "Moisture",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 9.0,
+          "critical_threshold": 10.5,
+          "reason_codes": {
+            "warning": "HIGH_FINAL_PRODUCT_MOISTURE",
+            "critical": "CRITICAL_FINAL_PRODUCT_MOISTURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects excessive final product moisture.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        },
+        {
+          "rule_id": "RULE-00043",
+          "enabled": true,
+          "measurement_type": "QualityStatus",
+          "rule_type": "EXPECTED_STATE",
+          "expected_values": [
+            "PASS"
+          ],
+          "reason_codes": {
+            "warning": "FINAL_QUALITY_STATUS_ABNORMAL",
+            "critical": "FINAL_QUALITY_STATUS_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Checks the reported final quality status.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00020",
+          "enabled": true,
+          "measurement_type": "Purity",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 1.5,
+          "critical_change": 3.0,
+          "reason_codes": {
+            "warning": "RAPID_FINAL_PURITY_FALL",
+            "critical": "CRITICAL_FINAL_PURITY_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid final product purity degradation.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION",
+              "COOLING",
+              "TRANSFER"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "LOW_FINAL_ALLULOSE_CONCENTRATION": [
+          "Verify concentration measurement and upstream process performance."
+        ],
+        "CRITICAL_LOW_FINAL_ALLULOSE_CONCENTRATION": [
+          "Request immediate product quality review."
+        ],
+        "LOW_FINAL_PRODUCT_PURITY": [
+          "Review separation and concentration performance."
+        ],
+        "CRITICAL_LOW_FINAL_PRODUCT_PURITY": [
+          "Request immediate product disposition review."
+        ],
+        "HIGH_FINAL_PRODUCT_MOISTURE": [
+          "Verify moisture measurement and concentration conditions."
+        ],
+        "CRITICAL_FINAL_PRODUCT_MOISTURE": [
+          "Request immediate product quality review."
+        ],
+        "FINAL_QUALITY_STATUS_ABNORMAL": [
+          "Review analyzer results and quality status."
+        ],
+        "FINAL_QUALITY_STATUS_CRITICAL": [
+          "Request immediate quality review."
+        ],
+        "RAPID_FINAL_PURITY_FALL": [
+          "Review recent final product purity trend."
+        ],
+        "CRITICAL_FINAL_PURITY_FALL": [
+          "Request immediate investigation of product quality degradation."
+        ]
+      }
+    },
+    {
+      "equipment_id": "EQ-801",
+      "enabled": true,
+      "rules": [
+        {
+          "rule_id": "RULE-00044",
+          "enabled": true,
+          "measurement_type": "SteamPressure",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 3.15,
+          "critical_threshold": 2.9,
+          "reason_codes": {
+            "warning": "LOW_STEAM_PRESSURE",
+            "critical": "CRITICAL_LOW_STEAM_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient utility steam pressure."
+        },
+        {
+          "rule_id": "RULE-00045",
+          "enabled": true,
+          "measurement_type": "CoolingWaterTemperature",
+          "rule_type": "HIGH_LIMIT",
+          "warning_threshold": 30.0,
+          "critical_threshold": 33.0,
+          "reason_codes": {
+            "warning": "HIGH_COOLING_WATER_TEMPERATURE",
+            "critical": "CRITICAL_COOLING_WATER_TEMPERATURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects elevated cooling water temperature."
+        },
+        {
+          "rule_id": "RULE-00046",
+          "enabled": true,
+          "measurement_type": "CoolingWaterFlow",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 55.0,
+          "critical_threshold": 35.0,
+          "reason_codes": {
+            "warning": "LOW_COOLING_WATER_FLOW",
+            "critical": "CRITICAL_LOW_COOLING_WATER_FLOW"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient cooling water flow."
+        },
+        {
+          "rule_id": "RULE-00047",
+          "enabled": true,
+          "measurement_type": "CompressedAirPressure",
+          "rule_type": "LOW_LIMIT",
+          "warning_threshold": 5.5,
+          "critical_threshold": 5.0,
+          "reason_codes": {
+            "warning": "LOW_COMPRESSED_AIR_PRESSURE",
+            "critical": "CRITICAL_LOW_COMPRESSED_AIR_PRESSURE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects insufficient compressed air pressure."
+        },
+        {
+          "rule_id": "RULE-00048",
+          "enabled": true,
+          "measurement_type": "UtilityStatus",
+          "rule_type": "EXPECTED_STATE",
+          "expected_values": [
+            "NORMAL"
+          ],
+          "reason_codes": {
+            "warning": "UTILITY_STATUS_ABNORMAL",
+            "critical": "UTILITY_STATUS_CRITICAL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Checks the overall utility system state."
+        }
+      ],
+      "trends": [
+        {
+          "trend_id": "TREND-00021",
+          "enabled": true,
+          "measurement_type": "CoolingWaterTemperature",
+          "trend_type": "RAPID_RISE",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 3.0,
+          "critical_change": 6.0,
+          "reason_codes": {
+            "warning": "RAPID_COOLING_WATER_TEMPERATURE_RISE",
+            "critical": "CRITICAL_COOLING_WATER_TEMPERATURE_RISE"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid cooling water temperature growth.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        },
+        {
+          "trend_id": "TREND-00022",
+          "enabled": true,
+          "measurement_type": "CoolingWaterFlow",
+          "trend_type": "RAPID_FALL",
+          "window": {
+            "sample_count": 5
+          },
+          "warning_change": 10.0,
+          "critical_change": 20.0,
+          "reason_codes": {
+            "warning": "RAPID_COOLING_WATER_FLOW_FALL",
+            "critical": "CRITICAL_COOLING_WATER_FLOW_FALL"
+          },
+          "severity": {
+            "warning": "WARNING",
+            "critical": "CRITICAL"
+          },
+          "description": "Detects rapid cooling water flow reduction.",
+          "applicable_when": {
+            "batch_states": [
+              "REACTION"
+            ]
+          }
+        }
+      ],
+      "recommendations": {
+        "LOW_STEAM_PRESSURE": [
+          "Verify steam pressure measurement and supply condition."
+        ],
+        "CRITICAL_LOW_STEAM_PRESSURE": [
+          "Request immediate utility supply review."
+        ],
+        "HIGH_COOLING_WATER_TEMPERATURE": [
+          "Verify cooling water temperature and heat rejection condition."
+        ],
+        "CRITICAL_COOLING_WATER_TEMPERATURE": [
+          "Request immediate review of cooling water availability."
+        ],
+        "LOW_COOLING_WATER_FLOW": [
+          "Verify cooling water pump, valve, and flow measurement."
+        ],
+        "CRITICAL_LOW_COOLING_WATER_FLOW": [
+          "Request immediate review of cooling water circulation."
+        ],
+        "LOW_COMPRESSED_AIR_PRESSURE": [
+          "Verify compressed air supply and pressure measurement."
+        ],
+        "CRITICAL_LOW_COMPRESSED_AIR_PRESSURE": [
+          "Request immediate utility air supply review."
+        ],
+        "UTILITY_STATUS_ABNORMAL": [
+          "Review the utility system operating state."
+        ],
+        "UTILITY_STATUS_CRITICAL": [
+          "Review utility alarms immediately."
+        ],
+        "RAPID_COOLING_WATER_TEMPERATURE_RISE": [
+          "Review recent cooling water temperature trend."
+        ],
+        "CRITICAL_COOLING_WATER_TEMPERATURE_RISE": [
+          "Request immediate review of cooling performance."
+        ],
+        "RAPID_COOLING_WATER_FLOW_FALL": [
+          "Review recent cooling water flow trend."
+        ],
+        "CRITICAL_COOLING_WATER_FLOW_FALL": [
+          "Request immediate review of cooling water circulation."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://factory-ax-lab.local/schemas/event_v2.schema.json",
+    "title": "Factory AX Lab V2 Event",
+    "description": "Common runtime event contract for Factory AX Lab V2.",
+    "type": "object",
+    "additionalProperties": false,
+  
+    "required": [
+      "eventId",
+      "eventType",
+      "eventVersion",
+      "occurredAt",
+      "plantId",
+      "source",
+      "payload"
+    ],
+  
+    "properties": {
+      "eventId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        "description": "UUIDv7 event identifier compliant with RFC 9562."
+      },
+  
+      "eventType": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$",
+        "description": "Stable semantic event type."
+      },
+  
+      "eventVersion": {
+        "type": "string",
+        "const": "v2",
+        "description": "Factory AX Lab runtime event contract version."
+      },
+  
+      "occurredAt": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+        "description": "RFC 3339 UTC timestamp representing when the domain event actually occurred."
+      },
+  
+      "observedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+        "description": "RFC 3339 UTC timestamp representing when the event was observed by the runtime source."
+      },
+  
+      "plantId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Plant identifier."
+      },
+  
+      "source": {
+        "$ref": "#/$defs/source"
+      },
+  
+      "correlationId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "description": "Identifier used to correlate events belonging to the same runtime or business flow."
+      },
+  
+      "causationId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        "description": "UUIDv7 identifier of the event that directly caused this event."
+      },
+  
+      "payload": {
+        "type": "object",
+        "description": "Domain-specific event payload."
+      }
+    },
+  
+    "$defs": {
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+  
+        "required": [
+          "type",
+          "id"
+        ],
+  
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "COLLECTOR",
+              "PLC",
+              "OPCUA",
+              "ORCHESTRATOR",
+              "APC",
+              "SIMULATOR"
+            ],
+            "description": "Runtime component type that observed or generated the event."
+          },
+  
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Identifier of the runtime component or source instance."
+          }
+        }
+      },
+  
+      "reason": {
+        "type": "object",
+        "additionalProperties": false,
+  
+        "required": [
+          "type"
+        ],
+  
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "OPERATOR",
+              "CONTROL",
+              "FAULT",
+              "RECOVERY",
+              "ABORT",
+              "UNKNOWN"
+            ],
+            "description": "Structured reason category for the transition."
+          },
+  
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional human-readable detail about the transition reason."
+          }
+        }
+      },
+  
+      "equipmentPhaseChangedPayload": {
+        "type": "object",
+        "additionalProperties": false,
+  
+        "required": [
+          "processId",
+          "equipmentId",
+          "previousPhase",
+          "currentPhase"
+        ],
+  
+        "properties": {
+          "processId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Process identifier."
+          },
+  
+          "equipmentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Equipment identifier."
+          },
+  
+          "previousPhase": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Phase before the transition."
+          },
+  
+          "currentPhase": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Phase after the transition."
+          },
+  
+          "batchId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "Optional batch identifier associated with the equipment phase."
+          },
+  
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/reason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional structured reason for the phase transition."
+          }
+        }
+      },
+  
+      "equipmentPhaseObservedPayload": {
+        "type": "object",
+        "additionalProperties": false,
+  
+        "required": [
+          "processId",
+          "equipmentId",
+          "currentPhase"
+        ],
+  
+        "properties": {
+          "processId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Process identifier."
+          },
+  
+          "equipmentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Equipment identifier."
+          },
+  
+          "currentPhase": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Phase observed when no trusted previous phase exists."
+          },
+  
+          "batchId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "Optional batch identifier associated with the observed equipment phase."
+          }
+        }
+      }
+    },
+  
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "eventType": {
+              "const": "equipment.phase.changed"
+            }
+          },
+          "required": [
+            "eventType"
+          ]
+        },
+  
+        "then": {
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/equipmentPhaseChangedPayload"
+            }
+          }
+        }
+      },
+  
+      {
+        "if": {
+          "properties": {
+            "eventType": {
+              "const": "equipment.phase.observed"
+            }
+          },
+          "required": [
+            "eventType"
+          ]
+        },
+  
+        "then": {
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/equipmentPhaseObservedPayload"
+            }
+          }
+        }
+      }
+    ]
+  }

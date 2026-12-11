@@ -1,0 +1,25 @@
+{
+    "eventId": "019b0a7e-1234-7abc-8def-123456789abc",
+    "eventType": "equipment.phase.changed",
+    "eventVersion": "v2",
+    "occurredAt": "2026-12-11T07:20:15.123Z",
+    "observedAt": "2026-12-11T07:20:15.487Z",
+    "plantId": "PLANT-001",
+    "source": {
+      "type": "COLLECTOR",
+      "id": "opcua-collector"
+    },
+    "correlationId": "BATCH-20261211-001",
+    "causationId": null,
+    "payload": {
+      "processId": "PROC-300",
+      "equipmentId": "EQ-301",
+      "previousPhase": "HEATING",
+      "currentPhase": "FERMENTING",
+      "batchId": "BATCH-20261211-001",
+      "reason": {
+        "type": "NORMAL",
+        "detail": "Normal process phase transition"
+      }
+    }
+  }
