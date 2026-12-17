@@ -1,0 +1,237 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:factory-ax-lab:schema:equipment-phase-transition-policy:v1",
+    "title": "Factory AX Lab V2 Equipment Phase Transition Policy",
+    "description": "Schema for Equipment Phase transition policies used by the Equipment Phase Runtime Core.",
+    "type": "object",
+    "additionalProperties": false,
+
+    "required": [
+      "schema_version",
+      "policy_set_id",
+      "plant_id",
+      "defaults",
+      "policies",
+      "assignments"
+    ],
+
+    "properties": {
+      "schema_version": {
+        "type": "string",
+        "const": "1.0.0"
+      },
+
+      "policy_set_id": {
+        "$ref": "#/$defs/identifier"
+      },
+
+      "plant_id": {
+        "$ref": "#/$defs/identifier"
+      },
+
+      "description": {
+        "type": "string",
+        "minLength": 1
+      },
+
+      "defaults": {
+        "$ref": "#/$defs/defaults"
+      },
+
+      "policies": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/policy"
+        }
+      },
+
+      "assignments": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/assignment"
+        }
+      }
+    },
+
+    "$defs": {
+      "identifier": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+      },
+
+      "phase": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      },
+
+      "reason_code": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      },
+
+      "transition_decision": {
+        "type": "string",
+        "enum": [
+          "ALLOW",
+          "WARN",
+          "DENY"
+        ]
+      },
+
+      "undefined_transition_decision": {
+        "type": "string",
+        "enum": [
+          "ALLOW",
+          "WARN",
+          "DENY"
+        ]
+      },
+
+      "same_phase_decision": {
+        "type": "string",
+        "enum": [
+          "NO_EVENT"
+        ]
+      },
+
+      "unknown_phase_decision": {
+        "type": "string",
+        "enum": [
+          "WARN",
+          "DENY"
+        ]
+      },
+
+      "defaults": {
+        "type": "object",
+        "additionalProperties": false,
+
+        "required": [
+          "undefined_transition",
+          "same_phase",
+          "unknown_phase"
+        ],
+
+        "properties": {
+          "undefined_transition": {
+            "$ref": "#/$defs/undefined_transition_decision"
+          },
+
+          "same_phase": {
+            "$ref": "#/$defs/same_phase_decision"
+          },
+
+          "unknown_phase": {
+            "$ref": "#/$defs/unknown_phase_decision"
+          }
+        }
+      },
+
+      "transition": {
+        "type": "object",
+        "additionalProperties": false,
+
+        "required": [
+          "from",
+          "to",
+          "decision",
+          "reason_code"
+        ],
+
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/phase"
+          },
+
+          "to": {
+            "$ref": "#/$defs/phase"
+          },
+
+          "decision": {
+            "$ref": "#/$defs/transition_decision"
+          },
+
+          "reason_code": {
+            "$ref": "#/$defs/reason_code"
+          },
+
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+
+      "policy": {
+        "type": "object",
+        "additionalProperties": false,
+
+        "required": [
+          "policy_id",
+          "version",
+          "allowed_phases",
+          "transitions"
+        ],
+
+        "properties": {
+          "policy_id": {
+            "$ref": "#/$defs/identifier"
+          },
+
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          },
+
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+
+          "allowed_phases": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/phase"
+            }
+          },
+
+          "transitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/transition"
+            }
+          }
+        }
+      },
+
+      "assignment": {
+        "type": "object",
+        "additionalProperties": false,
+
+        "required": [
+          "equipment_id",
+          "policy_id"
+        ],
+
+        "properties": {
+          "equipment_id": {
+            "$ref": "#/$defs/identifier"
+          },
+
+          "policy_id": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      }
+    }
+  }

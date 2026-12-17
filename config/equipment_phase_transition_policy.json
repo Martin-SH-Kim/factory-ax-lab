@@ -1,0 +1,195 @@
+{
+    "schema_version": "1.0.0",
+    "policy_set_id": "EQUIPMENT-PHASE-TRANSITION-POLICY-001",
+    "plant_id": "PLANT-001",
+    "description": "Factory AX Lab V2 Equipment Phase transition policy set.",
+
+    "defaults": {
+      "undefined_transition": "DENY",
+      "same_phase": "NO_EVENT",
+      "unknown_phase": "DENY"
+    },
+
+    "policies": [
+      {
+        "policy_id": "EPTP-STANDARD",
+        "version": "1.0.0",
+        "description": "Standard Equipment Phase lifecycle policy.",
+        "allowed_phases": [
+          "INACTIVE",
+          "STARTING",
+          "RAMPING",
+          "STABLE",
+          "STOPPING"
+        ],
+        "transitions": [
+          {
+            "from": "INACTIVE",
+            "to": "STARTING",
+            "decision": "ALLOW",
+            "reason_code": "NORMAL_START"
+          },
+          {
+            "from": "STARTING",
+            "to": "RAMPING",
+            "decision": "ALLOW",
+            "reason_code": "START_COMPLETED"
+          },
+          {
+            "from": "RAMPING",
+            "to": "STABLE",
+            "decision": "ALLOW",
+            "reason_code": "TARGET_REACHED"
+          },
+          {
+            "from": "STABLE",
+            "to": "STOPPING",
+            "decision": "ALLOW",
+            "reason_code": "NORMAL_STOP"
+          },
+          {
+            "from": "STOPPING",
+            "to": "INACTIVE",
+            "decision": "ALLOW",
+            "reason_code": "STOP_COMPLETED"
+          },
+
+          {
+            "from": "INACTIVE",
+            "to": "RAMPING",
+            "decision": "WARN",
+            "reason_code": "START_SEQUENCE_BYPASSED"
+          },
+          {
+            "from": "INACTIVE",
+            "to": "STABLE",
+            "decision": "WARN",
+            "reason_code": "START_SEQUENCE_BYPASSED"
+          },
+          {
+            "from": "STARTING",
+            "to": "STABLE",
+            "decision": "WARN",
+            "reason_code": "RAMP_SEQUENCE_BYPASSED"
+          },
+          {
+            "from": "STABLE",
+            "to": "RAMPING",
+            "decision": "WARN",
+            "reason_code": "PROCESS_READJUSTMENT"
+          },
+          {
+            "from": "STABLE",
+            "to": "STARTING",
+            "decision": "WARN",
+            "reason_code": "RESTART_FROM_STABLE"
+          },
+          {
+            "from": "RAMPING",
+            "to": "INACTIVE",
+            "decision": "WARN",
+            "reason_code": "RAMP_ABORTED"
+          },
+          {
+            "from": "STABLE",
+            "to": "INACTIVE",
+            "decision": "WARN",
+            "reason_code": "STOP_SEQUENCE_BYPASSED"
+          },
+          {
+            "from": "STARTING",
+            "to": "STOPPING",
+            "decision": "WARN",
+            "reason_code": "START_ABORTED"
+          }
+        ]
+      },
+
+      {
+        "policy_id": "EPTP-PROC900-CYCLIC",
+        "version": "1.0.0",
+        "description": "Cyclic Phase policy for PROC-900 equipment whose observed operation alternates between RAMPING and STABLE.",
+        "allowed_phases": [
+          "RAMPING",
+          "STABLE"
+        ],
+        "transitions": [
+          {
+            "from": "RAMPING",
+            "to": "STABLE",
+            "decision": "ALLOW",
+            "reason_code": "TARGET_REACHED"
+          },
+          {
+            "from": "STABLE",
+            "to": "RAMPING",
+            "decision": "ALLOW",
+            "reason_code": "PROCESS_READJUSTMENT"
+          }
+        ]
+      }
+    ],
+
+    "assignments": [
+      {
+        "equipment_id": "EQ-101",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-102",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-201",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-202",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-301",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-302",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-401",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-402",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-501",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-502",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-601",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-602",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-701",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-702",
+        "policy_id": "EPTP-STANDARD"
+      },
+      {
+        "equipment_id": "EQ-801",
+        "policy_id": "EPTP-PROC900-CYCLIC"
+      }
+    ]
+  }

@@ -5,8 +5,10 @@ Event Runtime Data Models
 Runtime models
 --------------
 1. Observation
-2. PendingTransition
-3. EquipmentPhaseRuntimeState
+2. TransitionPolicySnapshot
+3. PendingTransition
+4. PendingRejectedTransition
+5. EquipmentPhaseRuntimeState
 
 Architecture principles
 -----------------------
@@ -14,6 +16,8 @@ Architecture principles
 - Persist Event Before Advancing Confirmed State.
 - Event Store is the System of Record for committed event history.
 - Runtime state is reconstructable working state.
+- Transition Policy decisions are frozen before Event Store delivery.
+- A rejected transition never advances confirmed runtime state.
 """
 
 from __future__ import annotations
@@ -23,6 +27,38 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 from uuid import UUID
+
+
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+
+EVENT_VERSION = "v2"
+
+EVENT_TYPE_PHASE_CHANGED = "equipment.phase.changed"
+
+EVENT_TYPE_PHASE_TRANSITION_REJECTED = (
+    "equipment.phase.transition.rejected"
+)
+
+POLICY_DECISION_ALLOW = "ALLOW"
+POLICY_DECISION_WARN = "WARN"
+POLICY_DECISION_DENY = "DENY"
+
+COMMITTABLE_POLICY_DECISIONS = frozenset(
+    {
+        POLICY_DECISION_ALLOW,
+        POLICY_DECISION_WARN,
+    }
+)
+
+SUPPORTED_POLICY_DECISIONS = frozenset(
+    {
+        POLICY_DECISION_ALLOW,
+        POLICY_DECISION_WARN,
+        POLICY_DECISION_DENY,
+    }
+)
 
 
 # ---------------------------------------------------------------------------
@@ -92,6 +128,23 @@ def require_non_empty(
         )
 
 
+def require_optional_non_empty(
+    value: Optional[str],
+    field_name: str,
+) -> None:
+    """
+    Validate an optional non-empty string.
+    """
+
+    if value is None:
+        return
+
+    require_non_empty(
+        value,
+        field_name,
+    )
+
+
 def require_utc(
     value: datetime,
     field_name: str,
@@ -112,7 +165,10 @@ def require_utc(
 
     offset = value.utcoffset()
 
-    if offset is None or offset.total_seconds() != 0:
+    if (
+        offset is None
+        or offset.total_seconds() != 0
+    ):
         raise RuntimeModelError(
             f"{field_name} must use UTC."
         )
@@ -137,6 +193,62 @@ def require_uuid_v7(
         )
 
 
+def require_source_type(
+    value: SourceType,
+    field_name: str,
+) -> None:
+    """
+    Ensure a runtime source type is a SourceType member.
+    """
+
+    if not isinstance(value, SourceType):
+        raise RuntimeModelError(
+            f"{field_name} must be a SourceType."
+        )
+
+
+def require_observation_quality(
+    value: ObservationQuality,
+    field_name: str,
+) -> None:
+    """
+    Ensure an observation quality is an ObservationQuality member.
+    """
+
+    if not isinstance(
+        value,
+        ObservationQuality,
+    ):
+        raise RuntimeModelError(
+            f"{field_name} must be an ObservationQuality."
+        )
+
+
+def validate_observation_timestamps(
+    *,
+    occurred_at: datetime,
+    observed_at: datetime,
+) -> None:
+    """
+    Validate the shared Observation/Event timestamp invariant.
+    """
+
+    require_utc(
+        occurred_at,
+        "occurred_at",
+    )
+
+    require_utc(
+        observed_at,
+        "observed_at",
+    )
+
+    if occurred_at > observed_at:
+        raise RuntimeModelError(
+            "occurred_at must not be later than observed_at."
+        )
+
+
 # ---------------------------------------------------------------------------
 # Observation
 # ---------------------------------------------------------------------------
@@ -147,7 +259,7 @@ class Observation:
     """
     Runtime evidence observed from a source.
 
-    An Observation is input to the phase state machine.
+    An Observation is input to the Phase State Machine.
 
     It is not itself proof that a transition occurred.
     """
@@ -194,28 +306,25 @@ class Observation:
             "source_id",
         )
 
-        require_utc(
-            self.occurred_at,
-            "occurred_at",
+        require_observation_quality(
+            self.quality,
+            "quality",
         )
 
-        require_utc(
-            self.observed_at,
-            "observed_at",
+        require_source_type(
+            self.source_type,
+            "source_type",
         )
 
-        if self.occurred_at > self.observed_at:
-            raise RuntimeModelError(
-                "occurred_at must not be later than observed_at."
-            )
+        validate_observation_timestamps(
+            occurred_at=self.occurred_at,
+            observed_at=self.observed_at,
+        )
 
-        if (
-            self.batch_id is not None
-            and not self.batch_id.strip()
-        ):
-            raise RuntimeModelError(
-                "batch_id must not be empty when provided."
-            )
+        require_optional_non_empty(
+            self.batch_id,
+            "batch_id",
+        )
 
     @property
     def is_trusted(self) -> bool:
@@ -224,7 +333,105 @@ class Observation:
         in confirmed Phase-state transitions.
         """
 
-        return self.quality == ObservationQuality.GOOD
+        return (
+            self.quality
+            == ObservationQuality.GOOD
+        )
+
+
+# ---------------------------------------------------------------------------
+# Transition Policy snapshot
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class TransitionPolicySnapshot:
+    """
+    Immutable Transition Policy decision captured at detection time.
+
+    The snapshot is retained with pending delivery state so Event Store
+    retries do not re-evaluate the same Observation against a different
+    policy configuration.
+
+    This model intentionally stores the decision as a string instead of
+    importing TransitionDecision from transition_policy.py. This keeps
+    runtime data models independent from the policy evaluator module.
+    """
+
+    policy_id: str
+    policy_version: str
+    decision: str
+
+    reason_code: str
+    detail: str
+
+    explicit_rule: bool
+
+    def __post_init__(self) -> None:
+        require_non_empty(
+            self.policy_id,
+            "policy_id",
+        )
+
+        require_non_empty(
+            self.policy_version,
+            "policy_version",
+        )
+
+        require_non_empty(
+            self.decision,
+            "decision",
+        )
+
+        require_non_empty(
+            self.reason_code,
+            "reason_code",
+        )
+
+        require_non_empty(
+            self.detail,
+            "detail",
+        )
+
+        if (
+            self.decision
+            not in SUPPORTED_POLICY_DECISIONS
+        ):
+            raise RuntimeModelError(
+                "decision must be one of "
+                f"{sorted(SUPPORTED_POLICY_DECISIONS)}."
+            )
+
+        if not isinstance(
+            self.explicit_rule,
+            bool,
+        ):
+            raise RuntimeModelError(
+                "explicit_rule must be a bool."
+            )
+
+    @property
+    def permits_state_advance(self) -> bool:
+        """
+        Whether the decision permits a Phase Changed Event and,
+        after successful persistence, confirmed-state advancement.
+        """
+
+        return (
+            self.decision
+            in COMMITTABLE_POLICY_DECISIONS
+        )
+
+    @property
+    def is_rejected(self) -> bool:
+        """
+        Whether the policy rejected the transition.
+        """
+
+        return (
+            self.decision
+            == POLICY_DECISION_DENY
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -242,6 +449,10 @@ class PendingTransition:
 
     Creating this object does NOT mean that confirmed runtime
     state has advanced.
+
+    transition_policy is optional for backward compatibility with
+    legacy tests and transition Events created before Policy
+    integration. New policy-aware live transitions should supply it.
     """
 
     event_id: UUID
@@ -259,8 +470,8 @@ class PendingTransition:
     source_type: SourceType
     source_id: str
 
-    event_type: str = "equipment.phase.changed"
-    event_version: str = "v2"
+    event_type: str = EVENT_TYPE_PHASE_CHANGED
+    event_version: str = EVENT_VERSION
 
     batch_id: Optional[str] = None
     correlation_id: Optional[str] = None
@@ -268,6 +479,10 @@ class PendingTransition:
 
     reason_type: Optional[str] = None
     reason_detail: Optional[str] = None
+
+    transition_policy: Optional[
+        TransitionPolicySnapshot
+    ] = None
 
     def __post_init__(self) -> None:
         require_uuid_v7(
@@ -300,6 +515,11 @@ class PendingTransition:
             "current_phase",
         )
 
+        require_source_type(
+            self.source_type,
+            "source_type",
+        )
+
         require_non_empty(
             self.source_id,
             "source_id",
@@ -315,53 +535,44 @@ class PendingTransition:
             "event_version",
         )
 
-        require_utc(
-            self.occurred_at,
-            "occurred_at",
+        validate_observation_timestamps(
+            occurred_at=self.occurred_at,
+            observed_at=self.observed_at,
         )
 
-        require_utc(
-            self.observed_at,
-            "observed_at",
-        )
-
-        if self.occurred_at > self.observed_at:
-            raise RuntimeModelError(
-                "occurred_at must not be later than observed_at."
-            )
-
-        if self.previous_phase == self.current_phase:
+        if (
+            self.previous_phase
+            == self.current_phase
+        ):
             raise RuntimeModelError(
                 "previous_phase and current_phase "
                 "must be different."
             )
 
-        if self.event_type != "equipment.phase.changed":
+        if (
+            self.event_type
+            != EVENT_TYPE_PHASE_CHANGED
+        ):
             raise RuntimeModelError(
                 "PendingTransition event_type must be "
-                "'equipment.phase.changed'."
+                f"{EVENT_TYPE_PHASE_CHANGED!r}."
             )
 
-        if self.event_version != "v2":
+        if self.event_version != EVENT_VERSION:
             raise RuntimeModelError(
-                "PendingTransition event_version must be 'v2'."
+                "PendingTransition event_version must be "
+                f"{EVENT_VERSION!r}."
             )
 
-        if (
-            self.batch_id is not None
-            and not self.batch_id.strip()
-        ):
-            raise RuntimeModelError(
-                "batch_id must not be empty when provided."
-            )
+        require_optional_non_empty(
+            self.batch_id,
+            "batch_id",
+        )
 
-        if (
-            self.correlation_id is not None
-            and not self.correlation_id.strip()
-        ):
-            raise RuntimeModelError(
-                "correlation_id must not be empty when provided."
-            )
+        require_optional_non_empty(
+            self.correlation_id,
+            "correlation_id",
+        )
 
         if self.causation_id is not None:
             require_uuid_v7(
@@ -369,26 +580,217 @@ class PendingTransition:
                 "causation_id",
             )
 
-            if self.causation_id == self.event_id:
+            if (
+                self.causation_id
+                == self.event_id
+            ):
                 raise RuntimeModelError(
-                    "causation_id cannot reference the event itself."
+                    "causation_id cannot reference "
+                    "the event itself."
                 )
 
-        if (
-            self.reason_type is not None
-            and not self.reason_type.strip()
-        ):
-            raise RuntimeModelError(
-                "reason_type must not be empty when provided."
-            )
+        require_optional_non_empty(
+            self.reason_type,
+            "reason_type",
+        )
+
+        require_optional_non_empty(
+            self.reason_detail,
+            "reason_detail",
+        )
 
         if (
-            self.reason_detail is not None
-            and not self.reason_detail.strip()
+            self.transition_policy
+            is not None
+        ):
+            if not isinstance(
+                self.transition_policy,
+                TransitionPolicySnapshot,
+            ):
+                raise RuntimeModelError(
+                    "transition_policy must be a "
+                    "TransitionPolicySnapshot when provided."
+                )
+
+            if not (
+                self.transition_policy
+                .permits_state_advance
+            ):
+                raise RuntimeModelError(
+                    "PendingTransition requires an "
+                    "ALLOW or WARN policy decision. "
+                    "DENY must use "
+                    "PendingRejectedTransition."
+                )
+
+
+# ---------------------------------------------------------------------------
+# PendingRejectedTransition
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class PendingRejectedTransition:
+    """
+    Policy-rejected Equipment Phase Observation awaiting durable
+    Event Store persistence.
+
+    A rejected transition is delivery state only. It never advances
+    confirmed runtime state and must never be attached to
+    EquipmentPhaseRuntimeState.pending_transition.
+
+    The event ID and Policy snapshot are created once and retained
+    across Event Store retries.
+    """
+
+    event_id: UUID
+
+    plant_id: str
+    process_id: str
+    equipment_id: str
+
+    confirmed_phase: str
+    observed_phase: str
+
+    occurred_at: datetime
+    observed_at: datetime
+
+    source_type: SourceType
+    source_id: str
+
+    transition_policy: TransitionPolicySnapshot
+
+    event_type: str = (
+        EVENT_TYPE_PHASE_TRANSITION_REJECTED
+    )
+    event_version: str = EVENT_VERSION
+
+    batch_id: Optional[str] = None
+    correlation_id: Optional[str] = None
+    causation_id: Optional[UUID] = None
+
+    def __post_init__(self) -> None:
+        require_uuid_v7(
+            self.event_id,
+            "event_id",
+        )
+
+        require_non_empty(
+            self.plant_id,
+            "plant_id",
+        )
+
+        require_non_empty(
+            self.process_id,
+            "process_id",
+        )
+
+        require_non_empty(
+            self.equipment_id,
+            "equipment_id",
+        )
+
+        require_non_empty(
+            self.confirmed_phase,
+            "confirmed_phase",
+        )
+
+        require_non_empty(
+            self.observed_phase,
+            "observed_phase",
+        )
+
+        if (
+            self.confirmed_phase
+            == self.observed_phase
         ):
             raise RuntimeModelError(
-                "reason_detail must not be empty when provided."
+                "confirmed_phase and observed_phase "
+                "must be different for a rejected transition."
             )
+
+        validate_observation_timestamps(
+            occurred_at=self.occurred_at,
+            observed_at=self.observed_at,
+        )
+
+        require_source_type(
+            self.source_type,
+            "source_type",
+        )
+
+        require_non_empty(
+            self.source_id,
+            "source_id",
+        )
+
+        if not isinstance(
+            self.transition_policy,
+            TransitionPolicySnapshot,
+        ):
+            raise RuntimeModelError(
+                "transition_policy must be a "
+                "TransitionPolicySnapshot."
+            )
+
+        if not (
+            self.transition_policy.is_rejected
+        ):
+            raise RuntimeModelError(
+                "PendingRejectedTransition requires "
+                "a DENY policy decision."
+            )
+
+        require_non_empty(
+            self.event_type,
+            "event_type",
+        )
+
+        if (
+            self.event_type
+            != EVENT_TYPE_PHASE_TRANSITION_REJECTED
+        ):
+            raise RuntimeModelError(
+                "PendingRejectedTransition event_type "
+                "must be "
+                f"{EVENT_TYPE_PHASE_TRANSITION_REJECTED!r}."
+            )
+
+        require_non_empty(
+            self.event_version,
+            "event_version",
+        )
+
+        if self.event_version != EVENT_VERSION:
+            raise RuntimeModelError(
+                "PendingRejectedTransition event_version "
+                f"must be {EVENT_VERSION!r}."
+            )
+
+        require_optional_non_empty(
+            self.batch_id,
+            "batch_id",
+        )
+
+        require_optional_non_empty(
+            self.correlation_id,
+            "correlation_id",
+        )
+
+        if self.causation_id is not None:
+            require_uuid_v7(
+                self.causation_id,
+                "causation_id",
+            )
+
+            if (
+                self.causation_id
+                == self.event_id
+            ):
+                raise RuntimeModelError(
+                    "causation_id cannot reference "
+                    "the rejected event itself."
+                )
 
 
 # ---------------------------------------------------------------------------
@@ -403,8 +805,11 @@ class EquipmentPhaseRuntimeState:
 
     confirmed_phase represents the accepted runtime baseline.
 
-    pending_transition represents a transition that has been
-    detected but has not yet been durably committed.
+    pending_transition represents an ALLOW or WARN transition that
+    has been detected but has not yet been durably committed.
+
+    Policy-rejected delivery state does not belong to this model
+    because it can never advance confirmed runtime state.
     """
 
     plant_id: str
@@ -421,7 +826,9 @@ class EquipmentPhaseRuntimeState:
 
     batch_id: Optional[str] = None
 
-    pending_transition: Optional[PendingTransition] = None
+    pending_transition: Optional[
+        PendingTransition
+    ] = None
 
     def __post_init__(self) -> None:
         require_non_empty(
@@ -439,13 +846,10 @@ class EquipmentPhaseRuntimeState:
             "equipment_id",
         )
 
-        if (
-            self.confirmed_phase is not None
-            and not self.confirmed_phase.strip()
-        ):
-            raise RuntimeModelError(
-                "confirmed_phase must not be empty when provided."
-            )
+        require_optional_non_empty(
+            self.confirmed_phase,
+            "confirmed_phase",
+        )
 
         if self.last_occurred_at is not None:
             require_utc(
@@ -462,7 +866,8 @@ class EquipmentPhaseRuntimeState:
         if (
             self.last_occurred_at is not None
             and self.last_observed_at is not None
-            and self.last_occurred_at > self.last_observed_at
+            and self.last_occurred_at
+            > self.last_observed_at
         ):
             raise RuntimeModelError(
                 "last_occurred_at must not be later "
@@ -475,12 +880,17 @@ class EquipmentPhaseRuntimeState:
                 "last_event_id",
             )
 
-        if (
-            self.batch_id is not None
-            and not self.batch_id.strip()
+        require_optional_non_empty(
+            self.batch_id,
+            "batch_id",
+        )
+
+        if not isinstance(
+            self.initialized,
+            bool,
         ):
             raise RuntimeModelError(
-                "batch_id must not be empty when provided."
+                "initialized must be a bool."
             )
 
         if not self.initialized:
@@ -490,13 +900,65 @@ class EquipmentPhaseRuntimeState:
                     "initialized is False."
                 )
 
+            if self.last_occurred_at is not None:
+                raise RuntimeModelError(
+                    "last_occurred_at must be None when "
+                    "initialized is False."
+                )
+
+            if self.last_observed_at is not None:
+                raise RuntimeModelError(
+                    "last_observed_at must be None when "
+                    "initialized is False."
+                )
+
             if self.last_event_id is not None:
                 raise RuntimeModelError(
                     "last_event_id must be None when "
                     "initialized is False."
                 )
 
+            if self.batch_id is not None:
+                raise RuntimeModelError(
+                    "batch_id must be None when "
+                    "initialized is False."
+                )
+
+        if self.initialized:
+            if self.confirmed_phase is None:
+                raise RuntimeModelError(
+                    "confirmed_phase is required when "
+                    "initialized is True."
+                )
+
+            if self.last_occurred_at is None:
+                raise RuntimeModelError(
+                    "last_occurred_at is required when "
+                    "initialized is True."
+                )
+
+            if self.last_observed_at is None:
+                raise RuntimeModelError(
+                    "last_observed_at is required when "
+                    "initialized is True."
+                )
+
+            if self.last_event_id is None:
+                raise RuntimeModelError(
+                    "last_event_id is required when "
+                    "initialized is True."
+                )
+
         if self.pending_transition is not None:
+            if not isinstance(
+                self.pending_transition,
+                PendingTransition,
+            ):
+                raise RuntimeModelError(
+                    "pending_transition must be a "
+                    "PendingTransition when provided."
+                )
+
             self._validate_pending_transition(
                 self.pending_transition
             )
@@ -518,10 +980,13 @@ class EquipmentPhaseRuntimeState:
     @property
     def has_pending_transition(self) -> bool:
         """
-        Whether an uncommitted transition currently exists.
+        Whether an uncommitted state-advancing transition exists.
         """
 
-        return self.pending_transition is not None
+        return (
+            self.pending_transition
+            is not None
+        )
 
     def accepts_observation(
         self,
@@ -535,9 +1000,12 @@ class EquipmentPhaseRuntimeState:
         """
 
         return (
-            observation.plant_id == self.plant_id
-            and observation.process_id == self.process_id
-            and observation.equipment_id == self.equipment_id
+            observation.plant_id
+            == self.plant_id
+            and observation.process_id
+            == self.process_id
+            and observation.equipment_id
+            == self.equipment_id
         )
 
     def is_out_of_order(
@@ -565,11 +1033,19 @@ class EquipmentPhaseRuntimeState:
         transition: PendingTransition,
     ) -> None:
         """
-        Attach a newly detected transition.
+        Attach a newly detected state-advancing transition.
 
         This method intentionally does NOT advance
         confirmed_phase.
         """
+
+        if not isinstance(
+            transition,
+            PendingTransition,
+        ):
+            raise RuntimeModelError(
+                "transition must be a PendingTransition."
+            )
 
         if self.pending_transition is not None:
             raise RuntimeModelError(
@@ -586,9 +1062,9 @@ class EquipmentPhaseRuntimeState:
         """
         Clear pending delivery state.
 
-        Normally called only after the corresponding Event
-        has been successfully committed or explicitly abandoned
-        by a future recovery policy.
+        Normally called only after the corresponding Event has been
+        successfully committed or explicitly abandoned because a
+        generated Event failed validation.
         """
 
         self.pending_transition = None
@@ -612,9 +1088,18 @@ class EquipmentPhaseRuntimeState:
                 "Runtime state is already initialized."
             )
 
-        if not self.accepts_observation(observation):
+        if self.pending_transition is not None:
             raise RuntimeModelError(
-                "Observation does not belong to this runtime state."
+                "Initial observation cannot be committed "
+                "while a pending transition exists."
+            )
+
+        if not self.accepts_observation(
+            observation
+        ):
+            raise RuntimeModelError(
+                "Observation does not belong to this "
+                "runtime state."
             )
 
         if not observation.is_trusted:
@@ -628,9 +1113,18 @@ class EquipmentPhaseRuntimeState:
             "event_id",
         )
 
-        self.confirmed_phase = observation.phase
-        self.last_occurred_at = observation.occurred_at
-        self.last_observed_at = observation.observed_at
+        self.confirmed_phase = (
+            observation.phase
+        )
+
+        self.last_occurred_at = (
+            observation.occurred_at
+        )
+
+        self.last_observed_at = (
+            observation.observed_at
+        )
+
         self.last_event_id = event_id
         self.batch_id = observation.batch_id
 
@@ -655,10 +1149,22 @@ class EquipmentPhaseRuntimeState:
             transition
         )
 
-        self.confirmed_phase = transition.current_phase
-        self.last_occurred_at = transition.occurred_at
-        self.last_observed_at = transition.observed_at
-        self.last_event_id = transition.event_id
+        self.confirmed_phase = (
+            transition.current_phase
+        )
+
+        self.last_occurred_at = (
+            transition.occurred_at
+        )
+
+        self.last_observed_at = (
+            transition.observed_at
+        )
+
+        self.last_event_id = (
+            transition.event_id
+        )
+
         self.batch_id = transition.batch_id
 
         self.initialized = True
@@ -680,9 +1186,18 @@ class EquipmentPhaseRuntimeState:
                 "Runtime state is not initialized."
             )
 
-        if not self.accepts_observation(observation):
+        if self.pending_transition is not None:
             raise RuntimeModelError(
-                "Observation does not belong to this runtime state."
+                "Same-phase metadata cannot be updated "
+                "while a pending transition exists."
+            )
+
+        if not self.accepts_observation(
+            observation
+        ):
+            raise RuntimeModelError(
+                "Observation does not belong to this "
+                "runtime state."
             )
 
         if not observation.is_trusted:
@@ -691,24 +1206,35 @@ class EquipmentPhaseRuntimeState:
                 "runtime observation metadata."
             )
 
-        if observation.phase != self.confirmed_phase:
+        if (
+            observation.phase
+            != self.confirmed_phase
+        ):
             raise RuntimeModelError(
-                "Observation phase differs from confirmed_phase."
+                "Observation phase differs from "
+                "confirmed_phase."
             )
 
-        if self.is_out_of_order(observation):
+        if self.is_out_of_order(
+            observation
+        ):
             raise RuntimeModelError(
                 "Out-of-order observation cannot update "
                 "runtime state."
             )
 
-        self.last_observed_at = observation.observed_at
+        self.last_observed_at = (
+            observation.observed_at
+        )
 
-        if observation.occurred_at >= (
-            self.last_occurred_at
+        if (
+            self.last_occurred_at is None
             or observation.occurred_at
+            >= self.last_occurred_at
         ):
-            self.last_occurred_at = observation.occurred_at
+            self.last_occurred_at = (
+                observation.occurred_at
+            )
 
         self.batch_id = observation.batch_id
 
@@ -717,26 +1243,35 @@ class EquipmentPhaseRuntimeState:
         transition: PendingTransition,
     ) -> None:
         """
-        Validate that a pending transition is consistent with
-        this runtime-state instance.
+        Validate that a state-advancing pending transition is
+        consistent with this runtime-state instance.
         """
 
-        if transition.plant_id != self.plant_id:
+        if (
+            transition.plant_id
+            != self.plant_id
+        ):
             raise RuntimeModelError(
-                "Pending transition plant_id does not match "
-                "runtime state."
+                "Pending transition plant_id does not "
+                "match runtime state."
             )
 
-        if transition.process_id != self.process_id:
+        if (
+            transition.process_id
+            != self.process_id
+        ):
             raise RuntimeModelError(
-                "Pending transition process_id does not match "
-                "runtime state."
+                "Pending transition process_id does not "
+                "match runtime state."
             )
 
-        if transition.equipment_id != self.equipment_id:
+        if (
+            transition.equipment_id
+            != self.equipment_id
+        ):
             raise RuntimeModelError(
-                "Pending transition equipment_id does not match "
-                "runtime state."
+                "Pending transition equipment_id does not "
+                "match runtime state."
             )
 
         if not self.initialized:
@@ -748,20 +1283,37 @@ class EquipmentPhaseRuntimeState:
         if self.confirmed_phase is None:
             raise RuntimeModelError(
                 "Initialized runtime state must have "
-                "confirmed_phase before a phase transition."
+                "confirmed_phase before a Phase transition."
             )
 
-        if transition.previous_phase != self.confirmed_phase:
+        if (
+            transition.previous_phase
+            != self.confirmed_phase
+        ):
             raise RuntimeModelError(
-                "Pending transition previous_phase must match "
-                "confirmed_phase."
+                "Pending transition previous_phase must "
+                "match confirmed_phase."
             )
 
         if (
             self.last_occurred_at is not None
-            and transition.occurred_at < self.last_occurred_at
+            and transition.occurred_at
+            < self.last_occurred_at
         ):
             raise RuntimeModelError(
                 "Pending transition is older than the "
                 "confirmed runtime timeline."
+            )
+
+        if (
+            transition.transition_policy
+            is not None
+            and not (
+                transition.transition_policy
+                .permits_state_advance
+            )
+        ):
+            raise RuntimeModelError(
+                "Runtime state cannot attach a transition "
+                "whose Policy decision is DENY."
             )
