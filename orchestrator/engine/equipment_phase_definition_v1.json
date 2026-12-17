@@ -1,0 +1,15 @@
+{
+  "workflow_id": "equipment-phase-observation",
+  "workflow_version": "1.0.0",
+  "trigger_event_type": "equipment.phase.changed",
+  "enabled": true,
+  "execution_mode": "SEQUENTIAL",
+  "activity_mode": "READ_ONLY",
+  "steps": [
+    {"step_id": "validate-trigger", "activity_type": "ValidateTrigger"},
+    {"step_id": "resolve-equipment", "activity_type": "ResolveEquipment"},
+    {"step_id": "read-aas-state", "activity_type": "ReadAASState"},
+    {"step_id": "evaluate-observation", "activity_type": "EvaluateObservation"},
+    {"step_id": "persist-result", "activity_type": "PersistResult"}
+  ]
+}
