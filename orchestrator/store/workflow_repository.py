@@ -4,7 +4,7 @@ import hashlib
 import json
 import sqlite3
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -33,7 +33,7 @@ class WorkflowRepository:
         return c
     def initialize(self):
         self.path.parent.mkdir(parents=True,exist_ok=True)
-        with self.connect() as c:
+        with closing(self.connect()) as c:
             version=c.execute('PRAGMA user_version').fetchone()[0]
             existing=c.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]
             if version==1:
@@ -55,13 +55,13 @@ class WorkflowRepository:
             raise
         finally:c.close()
     def get(self,iid):
-        with self.connect() as c:return obj(c.execute('SELECT * FROM workflow_instances WHERE workflow_instance_id=?',(iid,)).fetchone())
+        with closing(self.connect()) as c:return obj(c.execute('SELECT * FROM workflow_instances WHERE workflow_instance_id=?',(iid,)).fetchone())
     def steps(self,iid):
-        with self.connect() as c:return [dict(x) for x in c.execute('SELECT * FROM workflow_steps WHERE workflow_instance_id=? ORDER BY step_order',(iid,))]
+        with closing(self.connect()) as c:return [dict(x) for x in c.execute('SELECT * FROM workflow_steps WHERE workflow_instance_id=? ORDER BY step_order',(iid,))]
     def attempts(self,iid,step):
-        with self.connect() as c:return [dict(x) for x in c.execute('SELECT * FROM workflow_attempts WHERE workflow_instance_id=? AND step_id=? ORDER BY attempt_number',(iid,step))]
+        with closing(self.connect()) as c:return [dict(x) for x in c.execute('SELECT * FROM workflow_attempts WHERE workflow_instance_id=? AND step_id=? ORDER BY attempt_number',(iid,step))]
     def transitions(self,iid):
-        with self.connect() as c:return [dict(x) for x in c.execute('SELECT * FROM workflow_transitions WHERE workflow_instance_id=? ORDER BY state_version',(iid,))]
+        with closing(self.connect()) as c:return [dict(x) for x in c.execute('SELECT * FROM workflow_transitions WHERE workflow_instance_id=? ORDER BY state_version',(iid,))]
     def register_definition(self,workflow_id,version,definition,enabled=True):
         if not isinstance(definition,dict) or not isinstance(definition.get('steps'),list) or not definition['steps']: raise ContractError('Nonempty steps required')
         steps=definition['steps']
@@ -182,4 +182,4 @@ class WorkflowRepository:
                 recovered.append(iid)
             return recovered
     def due(self,limit=100):
-        with self.connect() as c:return [dict(r) for r in c.execute("SELECT * FROM workflow_instances WHERE execution_status='PENDING' OR (execution_status='WAITING_RETRY' AND next_retry_at<=?) ORDER BY created_at LIMIT ?",(now(),limit))]
+        with closing(self.connect()) as c:return [dict(r) for r in c.execute("SELECT * FROM workflow_instances WHERE execution_status='PENDING' OR (execution_status='WAITING_RETRY' AND next_retry_at<=?) ORDER BY created_at LIMIT ?",(now(),limit))]
